@@ -58,8 +58,20 @@ $t2 = New-ScheduledTaskTrigger -Once -At (Get-Date).Date -RepetitionInterval (Ne
 $me = [System.Security.Principal.WindowsIdentity]::GetCurrent().Name
 $principal = New-ScheduledTaskPrincipal -UserId $me -LogonType Interactive -RunLevel Limited
 $settings = New-ScheduledTaskSettingsSet -StartWhenAvailable -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -MultipleInstances IgnoreNew -ExecutionTimeLimit (New-TimeSpan -Minutes 10)
-Register-ScheduledTask -TaskName $TaskName -Action $action -Trigger @($t1, $t2) -Principal $principal -Settings $settings -Force | Out-Null
-Write-Host "scheduled task '$TaskName': OK (user $me)"
+try {
+    Register-ScheduledTask -TaskName $TaskName -Action $action -Trigger @($t1, $t2) -Principal $principal -Settings $settings -Force | Out-Null
+    Write-Host "scheduled task '$TaskName': OK (sign-in + every 5 min, user $me)"
+} catch {
+    Write-Host 'sign-in trigger needs administrator rights; using the Startup folder instead'
+    try {
+        Register-ScheduledTask -TaskName $TaskName -Action $action -Trigger $t2 -Principal $principal -Settings $settings -Force | Out-Null
+        Copy-Item -Path $vbs -Destination (Join-Path ([Environment]::GetFolderPath('Startup')) 'ActivityBoardSignage.vbs') -Force
+        Write-Host "scheduled task '$TaskName': OK (every 5 min + Startup folder, user $me)"
+    } catch {
+        Write-Host 'FAILED: please open the terminal as Administrator and run this again.'
+        throw
+    }
+}
 
 # 6) run once now
 Start-ScheduledTask -TaskName $TaskName
