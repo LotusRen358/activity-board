@@ -21,16 +21,23 @@ if (-not (Test-Path $cfgPath)) {
 {
   "days": ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
   "on": "08:00",
-  "off": "18:00",
+  "off": "20:00",
   "leftIsA": true,
   "urlA": "https://lotusren358.github.io/activity-board/#signage-a",
   "urlB": "https://lotusren358.github.io/activity-board/#signage-b"
 }
 '@
     Set-Content -Path $cfgPath -Value $cfg -Encoding ASCII
-    Write-Host 'config.json: created (default 08:00-18:00, Mon-Sat)'
+    Write-Host 'config.json: created (default 08:00-20:00, Mon-Sat)'
 } else {
-    Write-Host 'config.json: kept as is'
+    $txt = Get-Content $cfgPath -Raw
+    if ($txt -match '"off":\s*"18:00"') {
+        $txt = $txt -replace '"off":\s*"18:00"', '"off": "20:00"'
+        Set-Content -Path $cfgPath -Value $txt -Encoding ASCII
+        Write-Host 'config.json: closing time updated 18:00 -> 20:00'
+    } else {
+        Write-Host 'config.json: kept as is'
+    }
 }
 
 # 3) hidden launcher (no console flash every 5 minutes)

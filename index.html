@@ -26,6 +26,11 @@
 body{background:var(--bg);color:var(--fg);font-family:var(--font);font-size:15px;line-height:1.65;
   padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:12px 40px}
 *{box-sizing:border-box}
+body.kiosk{padding:0;margin:0;background:#000;overflow:hidden;cursor:none}
+body.kiosk .wrap{max-width:none;margin:0;gap:0}
+body.kiosk #ab-ver{opacity:.25!important}
+.kiosk-wrap{position:fixed;left:0;top:0;right:0;bottom:0;background:#000;display:flex;align-items:center;justify-content:center}
+.kiosk-wrap .stage-outer{width:min(100vw,calc(100vh*1.77778));max-width:none}
 h1,h2,h3{margin:0;line-height:1.35;text-wrap:balance}
 h2{font-size:17px}h3{font-size:15px}
 .wrap{max-width:1500px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
@@ -1242,18 +1247,26 @@ function jp(t){t=String(t||'');var out=[],cur='',pv='',i,c;
     cur+=c;pv=c}
   if(cur)out.push(cur);return out.map(function(x){return h('span',{class:'jp'},x)})}
 function rikoList(){return(S.riko||[]).filter(function(x){return!x.off})}
+function toMin(t){var m=/^(\d{1,2}):(\d{2})$/.exec(t||'');return m?(+m[1])*60+(+m[2]):0}
+function adNow(opt){
+  var m=opt.force||S.set.nameMode||'auto';
+  if(m==='ad')return true;if(m==='names')return false;
+  if(!opt.real)return false;
+  var d=new Date(Date.now()),mi=d.getHours()*60+d.getMinutes(),days=S.set.nameDays||[1,2,3,4,5,6];
+  return!(days.indexOf(d.getDay())>=0&&mi>=toMin(S.set.nameFrom||'08:30')&&mi<toMin(S.set.nameTo||'17:30'))}
 var SGNAMES={R:'リョコリハ紹介（2面）',A:'活動状況｜全体',B:'プチ情報｜活動状況',C:'全体｜活動状況',D:'天気（2面）',E:'テロップ（2面）',F:'活動状況｜プチ情報',P:'紹介動画（2面）',G:'旅の名所｜活動状況',H:'活動状況｜旅の名所',T:'送迎表示（2面）'};
-function SGPLAN(){
+function SGPLAN(ad){
   var d1=(S.set.sceneSec||20)*1000,d2=(S.set.infoSec||14)*1000,d3=(S.set.wxSec||16)*1000,d4=(S.set.telopSec||30)*1000,d5=(S.set.tabiSec||9)*3000,off=S.set.off||{},
     list=[{k:'A',L:'STATUS',R:'OVERVIEW',d:d1},{k:'B',L:'INFO',R:'STATUS',d:d2},{k:'C',L:'OVERVIEW',R:'STATUS',d:d1},{k:'D',L:'WX1',R:'WX2',d:d3},{k:'E',L:'TELOP1',R:'TELOP2',d:d4},{k:'F',L:'STATUS',R:'INFO',d:d2},{k:'P',L:'PROMO',R:'PROMO',d:43000},{k:'R',L:'RIKO1',R:'RIKO2',d:Math.max(1,rikoList().length)*(S.set.rikoSec||7)*1000},{k:'G',L:'TABI',R:'STATUS',d:d5},{k:'H',L:'STATUS',R:'TABI',d:d5}],
     tp=transPlan();
-  if(tp)list.push({k:'T',L:'TR1',R:'TR2',d:tp.pages.length*(S.set.transSec||20)*1000});
-  list=list.filter(function(x){var k=x.k;
+  if(tp&&!ad)list.push({k:'T',L:'TR1',R:'TR2',d:tp.pages.length*(S.set.transSec||20)*1000});
+  list=list.filter(function(x){var k=x.k;if(ad&&k!=='P'&&k!=='E'&&k!=='R')return false;
     if(k==='D')return!off.wx;if(k==='E')return!off.telop;if(k==='P')return!off.promo&&S.set.promoOn!==false;
     if(k==='R')return!off.riko&&rikoList().length>0;if(k==='G'||k==='H')return!off.tabi&&tabiOn().length>0;return true});
+  if(ad&&!list.length)list=[{k:'P',L:'PROMO',R:'PROMO',d:43000}];
   var tot=list.reduce(function(a,x){return a+x.d},0),now=Date.now(),round=Math.floor(now/tot),seed=(round*2654435761)>>>0;
   function rnd(){seed=(seed+0x6D2B79F5)>>>0;var t=seed;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}
-  for(var i=list.length-1;i>0;i--){var j=Math.floor(rnd()*(i+1)),x=list[i];list[i]=list[j];list[j]=x}
+  if(!ad)for(var i=list.length-1;i>0;i--){var j=Math.floor(rnd()*(i+1)),x=list[i];list[i]=list[j];list[j]=x}
   return{order:list,tot:tot,round:round,t:now%tot}}
 window.__sgplan=SGPLAN;
 function SgFlow(){
@@ -1264,6 +1277,7 @@ function SgFlow(){
   every(up,1000);up();return box}
 function Signage(opt){
   var part=opt.part||'both',SW=part==='both'?3840:1920,st=stage(SW,1080,'sg'),root=st.inner,F={flash:null};
+  function isAd(){return adNow(opt)}
   root.style.setProperty('--bgx',part==='b'?'-1920px':'0px');
   function pageInfo(vis){var per=S.set.per,pages=Math.max(1,Math.ceil(vis.length/per)),idx=Math.floor(Date.now()/(S.set.sec*1000))%pages;
     if(F.flash&&F.flash.until>Date.now()){var i=vis.findIndex(function(x){return x.id===F.flash.u});if(i>=0)idx=Math.floor(i/per)}
@@ -1444,12 +1458,12 @@ function Signage(opt){
       h('div',{class:'lc'},nt.late.slice(0,4).map(function(x){return h('div',{class:'li'},h('b',{},x.c.car+'号車'),h('span',{},x.t.trip+'便'),h('em',{},(am?x.t.arr:x.t.dep)+(am?'着予定':'発予定')),h('small',{},x.t.rows.length+'名'))}),nt.late.length>4?h('div',{class:'li more'},'ほか'+(nt.late.length-4)+'便'):null)):null;
     return h('div',{class:'sg-pane tr nt'},head,h('div',{class:'tr-body'},mine.map(card)),late,h('div',{class:'tr-foot'},'お迎えの準備をお願いします。'+(S.trans&&S.trans.sample?'（見本データ）':'')))}
   function curScene(){
-    var nt=transNotice();
+    var ad=isAd(),nt=ad?{soon:[]}:transNotice();
     if(nt.soon.length){var npg=Math.ceil(nt.soon.length/2);return{s:{k:'N',L:'NT1',R:'STATUS',d:1},i:-1,el:0,cyc:0,fl:false,idx:npg>1?Math.floor(Date.now()/8000)%npg:0,sub:0,nt:nt,nk:nt.soon.map(function(x){return x.c.car+'-'+x.t.trip}).join(',')}}
-    var p=SGPLAN(),i=0,t=p.t;
+    var p=SGPLAN(ad),i=0,t=p.t;
     while(i<p.order.length-1&&t>=p.order[i].d){t-=p.order[i].d;i++}
     var sc=p.order[i],fl=false;
-    if(F.flash&&F.flash.until>Date.now()&&(sc.k==='D'||sc.k==='E'||sc.k==='P'||sc.k==='R'||sc.k==='T')){sc=p.order.filter(function(x){return x.k==='A'})[0]||sc;fl=true}
+    if(!ad&&F.flash&&F.flash.until>Date.now()&&(sc.k==='D'||sc.k==='E'||sc.k==='P'||sc.k==='R'||sc.k==='T')){sc=p.order.filter(function(x){return x.k==='A'})[0]||sc;fl=true}
     var idx=0,sub=t,u;
     if(sc.k==='R'){u=(S.set.rikoSec||7)*1000;idx=Math.floor(t/u);sub=t-idx*u}
     else if(sc.k==='G'||sc.k==='H'){u=(S.set.tabiSec||9)*1000;idx=Math.min(2,Math.floor(t/u));sub=t-idx*u}
@@ -1497,7 +1511,8 @@ function Signage(opt){
       F.tk.querySelector('.trk').style.animationDuration=dur+'s'}
     F.tk.querySelector('.trk').style.animationDelay='-'+((Date.now()/1000)%F.tkDur).toFixed(2)+'s';
     root.classList.add('tkon');if(F.tk.parentNode!==root)root.appendChild(F.tk)}
-  function update(){update0();syncTk();syncNb()}
+  function clearBars(){root.classList.remove('tkon');root.classList.remove('nbon');[F.tk,F.nb].forEach(function(e){if(e&&e.parentNode)e.parentNode.removeChild(e)});F.tk=null;F.nb=null;F.tkKey='';F.nbKey=''}
+  function update(){update0();if(isAd())clearBars();else{syncTk();syncNb()}}
   function update0(){
     var now=new Date(Date.now()),today=dk(now.getTime()),vis=todayVisitors(),cs=curScene(),kids=[],key=cs.cyc+':'+cs.s.k+(cs.fl?'f':'')+':'+cs.idx+(cs.nk?':'+cs.nk:'');
     if(cs.s.k==='P'){pmShow(cs,key);return}
@@ -1724,9 +1739,16 @@ function Staff(){
       return h('div',{style:'display:flex;flex-direction:column;gap:6px'},h('div',{class:'row'},h('b',{style:'border-left:8px solid '+TABICAT[c][1]+';padding-left:8px'},TABICAT[c][0]+'（'+L.filter(function(x){return!to[x.id]}).length+'/'+L.length+'）'),
         h('button',{class:'btn small',onclick:function(){L.forEach(function(x){delete to[x.id]});commit()}},'すべて表示'),h('button',{class:'btn small',onclick:function(){L.forEach(function(x){to[x.id]=true});commit()}},'すべて非表示')),
         h('div',{class:'tbgrid'},L.map(function(x){return h('button',{class:'tbth'+(to[x.id]?' off':''),title:x.n,onclick:function(){if(to[x.id])delete to[x.id];else to[x.id]=true;commit()}},h('i',{style:'background-image:url('+x.img+')'}),h('span',{},x.n),h('em',{},to[x.id]?'非表示':'表示'))})))});
-    return[h('p',{class:'note'},'サイネージに流す場面を、ここで選べます。活動状況・プチ情報・全体の画面は、いつも表示します。選んだ内容は、サイネージと確認タブレットに、すぐ反映されます。'),
+    var nm=S.set.nameMode||'auto',modes=[['auto','自動（時間帯で切り替え）'],['names','常に利用者名あり'],['ad','常に広告のみ']];
+    var tf=h('input',{type:'time',value:S.set.nameFrom||'08:30'}),tt=h('input',{type:'time',value:S.set.nameTo||'17:30'});
+    var nameBox=[h('h3',{},'利用者名を出す時間帯'),
+      h('p',{class:'note'},'時間帯の外では、利用者名を出さず、2面全体の「テロップ」「紹介動画」「リョコリハ紹介」だけを繰り返し流します（営業時間外は広告看板として使います）。実機のサイネージ（#signage-a／#signage-b）に働きます。この画面の見本表示は、「常に広告のみ」を選んだときだけ広告になります。'),
+      h('div',{class:'row'},modes.map(function(o){return h('button',{class:'btn small'+(nm===o[0]?' pri':''),onclick:function(){S.set.nameMode=o[0];commit()}},o[1])})),
+      h('div',{class:'row'},h('b',{},'利用者名を出す時間'),tf,'〜',tt,h('button',{class:'btn pri small',onclick:function(){S.set.nameFrom=tf.value||'08:30';S.set.nameTo=tt.value||'17:30';commit()}},'保存')),
+      h('hr',{style:'border:0;border-top:1px solid var(--line);width:100%'})];
+    return nameBox.concat([h('p',{class:'note'},'サイネージに流す場面を、ここで選べます。活動状況・プチ情報・全体の画面は、いつも表示します。選んだ内容は、サイネージと確認タブレットに、すぐ反映されます。'),
       h('div',{style:'display:flex;flex-direction:column;gap:8px'},rows),h('h3',{},'旅の名所（イラストで紹介します）'),
-      h('p',{class:'note'},'日本三大祭り・日本三大夜景・日本三景・世界遺産・千葉県の観光地・世界の名所から、毎回ちがう名所が選ばれます。見せたくない名所は、タッチして「非表示」にします。'),cats]}
+      h('p',{class:'note'},'日本三大祭り・日本三大夜景・日本三景・世界遺産・千葉県の観光地・世界の名所から、毎回ちがう名所が選ばれます。見せたくない名所は、タッチして「非表示」にします。'),cats])}
   var trMsg='';
   function tTrans(){
     var T=S.trans||{rows:[]},un=T.un||{};
@@ -1937,15 +1959,15 @@ var NAV=[['demo','全体デモ'],['reader','読取装置'],['check','確認タ�
 function fsBtn(el){return h('div',{class:'fsrow'},h('button',{class:'btn small',onclick:function(){try{(el.requestFullscreen||el.webkitRequestFullscreen).call(el)}catch(e){}}},'全画面で表示'))}
 var ROUTE=null;
 function render(){
-  live.forEach(function(f){f()});live.length=0;
+  live.forEach(function(f){f()});live.length=0;document.body.classList.remove('kiosk');
   var r=ROUTE!==null?ROUTE:(location.hash||'#demo').slice(1),app=document.getElementById('app');
   var nav=h('div',{class:'nav'},h('span',{class:'ttl'},h('span',{html:ART.logo(36),style:'display:inline-flex'}),'活動ボード（試作）'),NAV.map(function(n){return h('a',{href:'#'+n[0],onclick:function(e){e.preventDefault();ROUTE=n[0];try{location.hash=n[0]}catch(x){}render()},class:(r===n[0]||(r.indexOf('signage')===0&&n[0]==='signage'))?'on':''},n[1])}));
   var kids=[nav];
   if(r==='demo'||r==='')kids.push(h('div',{class:'hero'},h('div',{class:'hero-a',html:ART.scene(1200,150,{sunX:.5,palms:[[.66,.95,.15,11],[.78,.62,.1,12],[.95,.9,-.15,13]]})}),h('div',{class:'hero-t'},h('span',{html:ART.logo(70),style:'display:inline-flex;background:#fff;border-radius:14px;padding:6px 12px'}),h('div',{},h('div',{class:'hero-h'},'活動ボード'),h('div',{class:'hero-s'},'旅行に行けるカラダをつくる！')))));
   if(r==='reader'){kids.push(Reader())}
   else if(r==='check'){var c=Check();kids.push(c,fsBtn(c),h('p',{class:'note'},'読取装置の画面で「確認用」の装置をタップすると、ここに表示されます（同じブラウザの別タブでも連動します）。'))}
-  else if(r.indexOf('signage')===0){var m=/^signage-([ab])$/.exec(r),sg=Signage(m?{part:m[1]}:{part:'both',bezel:true});
-    kids.push(sg,fsBtn(sg),h('p',{class:'note'},'実機では、左のモニターで #signage-a、右のモニターで #signage-b を開きます（ここでは2面を並べて表示し、中央の黒い線がモニターの枠です）。'));}
+  else if(r.indexOf('signage')===0){var m=/^signage-([ab])(-n|-ad)?$/.exec(r),sg=Signage(m?{part:m[1],real:true,force:m[2]==='-n'?'names':m[2]==='-ad'?'ad':null}:{part:'both',bezel:true});
+    if(m){document.body.classList.add('kiosk');kids=[h('div',{class:'kiosk-wrap'},sg)]}else kids.push(sg,fsBtn(sg),h('p',{class:'note'},'実機では、左のモニターで #signage-a、右のモニターで #signage-b を開きます（ここでは2面を並べて表示し、中央の黒い線がモニターの枠です）。'));}
   else if(r==='staff'){kids.push(Staff())}
   else if(r==='loc'){kids.push(Loc())}
   else{
@@ -1997,7 +2019,7 @@ function simSetMin(m){simStart();CLK.set(simSod()+m*60000);if(CLK.st.paused)CLK.
 var clkEl=null,clkOpen=false;
 function clkTick(){
   if(!clkEl)return;var d=new Date(Date.now()),on=CLK.st.on,hh=pad(d.getHours())+':'+pad(d.getMinutes());
-  var sg=/^#signage-[ab]$/.test(location.hash);clkEl.style.display=sg?'none':'';
+  var sg=/^#signage-[ab](-n|-ad)?$/.test(location.hash);clkEl.style.display=sg?'none':'';
   clkEl.querySelector('.dtc-pill b').textContent=hh+':'+pad(d.getSeconds());
   clkEl.querySelector('.dtc-pill i').textContent=on?(CLK.st.paused?'疑似（停止中）':'疑似 ×'+CLK.st.sp):'実際の時刻';
   clkEl.classList.toggle('on',on);
@@ -2032,7 +2054,7 @@ render();clkBuild();
 <script>
 /* 活動ボード バージョン表示と自動更新（サイネージ用） */
 (function(){
-var VERSION="0.1.0";
+var VERSION="0.2.0";
 var el=document.getElementById('ab-ver');if(el)el.textContent='v'+VERSION;
 function isSignage(){return /^#signage/.test(location.hash)}
 function check(){
