@@ -101,7 +101,18 @@ $inHours = Test-InHours
 if ($Mode -eq 'start') { $inHours = $true }
 if ($Mode -eq 'stop') { $inHours = $false }
 
+$screenOff = ($Cfg.screenOff -eq $true)
+$BlackUrl = 'data:text/html,<body%20style=background:%23000;cursor:none>'
+
+function Get-Screens { @([System.Windows.Forms.Screen]::AllScreens | Sort-Object { $_.Bounds.X }) }
+
 if ($inHours) {
+    if ((Get-State) -eq 'black') {
+        Stop-Kiosk 'a'
+        Stop-Kiosk 'b'
+        Start-Sleep -Seconds 2
+        Write-Log 'leaving black mode'
+    }
     $needA = (@(Get-KioskProcs 'a').Count -eq 0)
     $needB = (@(Get-KioskProcs 'b').Count -eq 0)
     if ($needA -or $needB) {
@@ -125,7 +136,7 @@ if ($inHours) {
         [SigWin]::SetCursorPos($maxX - 1, $maxY - 1) | Out-Null
     }
     Set-State 'on'
-} else {
+} elseif ($screenOff) {
     $running = (@(Get-KioskProcs 'a').Count -gt 0) -or (@(Get-KioskProcs 'b').Count -gt 0)
     if ($running) {
         Stop-Kiosk 'a'
@@ -138,5 +149,26 @@ if ($inHours) {
         [SigWin]::SendMessage([IntPtr]0xFFFF, 0x0112, [IntPtr]0xF170, [IntPtr]2) | Out-Null
         Set-State 'off'
         Write-Log 'displays turned off'
+    }
+} else {
+    # outside opening hours, safe mode: keep monitors on, show plain black pages
+    $screens = Get-Screens
+    if ($screens.Count -lt 2) { Write-Log 'less than 2 screens (black mode)'; exit 0 }
+    $chrome = Find-Chrome
+    if (-not $chrome) { Write-Log 'chrome.exe not found'; exit 1 }
+    $left = $screens[0]
+    $right = $screens[$screens.Count - 1]
+    if ($Cfg.leftIsA -eq $false) { $tmp = $left; $left = $right; $right = $tmp }
+    if ((Get-State) -ne 'black') {
+        Stop-Kiosk 'a'
+        Stop-Kiosk 'b'
+        Start-Sleep -Seconds 2
+        Start-Kiosk $chrome 'a' $BlackUrl $left
+        Start-Kiosk $chrome 'b' $BlackUrl $right
+        Set-State 'black'
+        Write-Log 'black mode started'
+    } else {
+        if (@(Get-KioskProcs 'a').Count -eq 0) { Start-Kiosk $chrome 'a' $BlackUrl $left }
+        if (@(Get-KioskProcs 'b').Count -eq 0) { Start-Kiosk $chrome 'b' $BlackUrl $right }
     }
 }
