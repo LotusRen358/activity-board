@@ -861,6 +861,26 @@ function syStart(){
   }).catch(function(){syStat('オフライン（この端末の中だけで動いています）')})}
 window.__abSync=sy;window.__abTest={tap:tap,save:save,emit:emit,get S(){return S}};
 setTimeout(syStart,0);
+/* ---------- 自動更新：新しい版が公開されたら、サイネージ等は自動で再読み込み、職員用は案内を出す ---------- */
+(function(){
+  var ms=window.__abVerMs||300000,KIOSK=/^#(signage|reader|check)/;
+  function banner(v){
+    if(document.getElementById('ab-newver'))return;
+    var d=document.createElement('div');d.id='ab-newver';
+    d.style.cssText='position:fixed;left:50%;top:10px;transform:translateX(-50%);background:#e8700a;color:#fff;font:700 16px/1.4 sans-serif;padding:10px 20px;border-radius:999px;box-shadow:0 4px 16px rgba(0,0,0,.3);z-index:99998;cursor:pointer';
+    d.textContent='新しい版（v'+v+'）があります。ここを押すと更新します';
+    d.onclick=function(){location.reload()};document.body.appendChild(d)}
+  function check(){
+    try{fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
+      if(!j||!j.version||!window.AB_VERSION||j.version===window.AB_VERSION)return;
+      if(KIOSK.test(location.hash)){
+        var k='abReloadAt',last=0;try{last=+sessionStorage.getItem(k)||0}catch(e){}
+        if(Date.now()-last<ms-1000)return;
+        try{sessionStorage.setItem(k,String(Date.now()))}catch(e){}
+        location.reload()}
+      else banner(j.version)}).catch(function(){})}catch(e){}}
+  setTimeout(function(){check();setInterval(check,ms)},Math.min(ms,60000));
+})();
 
 /* ---------- 集計 ---------- */
 function nameEl(u,tag){var r=h('ruby',{},u.name,h('rt',{},u.kana||''));return h(tag||'span',{},r,'様')}
@@ -2167,15 +2187,9 @@ render();clkBuild();
 <script>
 /* 活動ボード バージョン表示と自動更新（サイネージ用） */
 (function(){
-var VERSION="0.3.4";
+var VERSION="0.3.5";
 var el=document.getElementById('ab-ver');if(el)el.textContent='v'+VERSION;
-function isSignage(){return /^#signage/.test(location.hash)}
-function check(){
-  fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
-    if(j&&j.version&&j.version!==VERSION&&isSignage()){location.reload()}
-  }).catch(function(){});
-}
-setInterval(check,10*60*1000);
+window.AB_VERSION=VERSION;
 })();
 </script>
 </body></html>
