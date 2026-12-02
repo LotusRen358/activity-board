@@ -859,7 +859,7 @@ function syStart(){
       if(u){syHide();syncIn();syStat('接続中')}
       else{sy.un.forEach(function(f){f()});sy.un=[];sy.init=false;sy.first=true;syStat('ログイン待ち');syLogin()}})
   }).catch(function(){syStat('オフライン（この端末の中だけで動いています）')})}
-window.__abSync=sy;window.__abTest={tap:tap,save:save,get S(){return S}};
+window.__abSync=sy;window.__abTest={tap:tap,save:save,emit:emit,get S(){return S}};
 setTimeout(syStart,0);
 
 /* ---------- 集計 ---------- */
@@ -1924,10 +1924,16 @@ function Staff(){
       h('hr',{style:'border:0;border-top:1px solid var(--line);width:100%'}),
       h('p',{class:'note'},'見本データを初期状態に戻します（登録した内容は消えます）。'),
       h('div',{},h('button',{class:'btn danger',onclick:function(){if(confirmReset){S=seed();confirmReset=false;commit()}else{confirmReset=true;draw()}}},confirmReset?'もう一度押すと初期化します':'見本データを初期化'))])}
-  function draw(){
+  function draw(){typing=false;
     var body={today:tToday,group:tGroup,plan:tPlan,users:tUsers,acts:tActs,notice:tNotice,tips:tTips,riko:tRiko,scenes:tScenes,trans:tTrans,out:tOut,set:tSet}[tab]();
     root.replaceChildren(h('h2',{},'職員用画面'),h('div',{class:'tabs'},TABS.map(function(t){return h('button',{class:'btn small'+(tab===t[0]?' pri':''),onclick:function(){tab=t[0];msg='';draw()}},t[1])})),h('div',{style:'display:flex;flex-direction:column;gap:10px'},body))}
-  sub('data',function(){var a=document.activeElement;if(a&&root.contains(a)&&/INPUT|SELECT|TEXTAREA/.test(a.tagName))return;draw()});
+  // 入力の途中（文字を打っている最中）だけ、他の端末の変更の反映を待つ。それ以外はすぐ再描画する
+  var typing=false,rt=0;
+  root.addEventListener('input',function(e){var t=e.target;if(t&&(t.tagName==='TEXTAREA'||(t.tagName==='INPUT'&&t.type!=='checkbox'&&t.type!=='radio')))typing=true});
+  function onData(){var a=document.activeElement;clearTimeout(rt);
+    if(typing&&a&&root.contains(a)&&/INPUT|TEXTAREA/.test(a.tagName)){rt=setTimeout(onData,2500);return}
+    draw()}
+  sub('data',onData);
   draw();return root}
 
 /* ---------- ルーティング ---------- */
@@ -2161,7 +2167,7 @@ render();clkBuild();
 <script>
 /* 活動ボード バージョン表示と自動更新（サイネージ用） */
 (function(){
-var VERSION="0.3.3";
+var VERSION="0.3.4";
 var el=document.getElementById('ab-ver');if(el)el.textContent='v'+VERSION;
 function isSignage(){return /^#signage/.test(location.hash)}
 function check(){
