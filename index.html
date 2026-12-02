@@ -782,6 +782,7 @@ var bus={ls:{},on:function(t,f){(this.ls[t]=this.ls[t]||[]).push(f);var self=thi
 var bc=null;try{bc=new BroadcastChannel('dcb-demo-v2')}catch(e){}
 function emit(t,p){bus.fire(t,p);try{bc&&bc.postMessage({t:t,p:p})}catch(e){}}
 if(bc)bc.onmessage=function(e){var m=e.data||{};if(m.t==='data'){var o=load();if(o){S=o;IDX=null}}bus.fire(m.t,m.p)};
+function toastOK(t){try{var e=document.getElementById('ab-toast');if(!e){e=document.createElement('div');e.id='ab-toast';e.style.cssText='position:fixed;left:50%;bottom:60px;transform:translateX(-50%);background:#2e7d32;color:#fff;font:700 18px/1.4 sans-serif;padding:12px 24px;border-radius:999px;box-shadow:0 4px 16px rgba(0,0,0,.3);z-index:99999;pointer-events:none;transition:opacity .3s';document.body.appendChild(e)}e.textContent='✓ '+t;e.style.opacity='1';clearTimeout(e._t);e._t=setTimeout(function(){e.style.opacity='0'},2200)}catch(x){}}
 function commit(){save();emit('data')}
 
 /* ---------- クラウド同期（Firebase：設定と、直近3日分の活動記録） ---------- */
@@ -1751,16 +1752,16 @@ function Staff(){
   function tUsers(){
     var rows=S.users.map(function(u){
       var kn=h('input',{class:'w2',value:u.kana||'',placeholder:'ふりがな'}),nm=h('input',{class:'w2',value:u.name}),sx=sel([['F','女性'],['M','男性']],u.sex,function(){}),cd=h('input',{class:'w1',value:u.card}),ad=sel([['','なし'],['wheel','車椅子'],['walker','歩行器']],u.aid||'',function(){}),ci=h('input',{class:'w2',value:u.ci||'',placeholder:'例：ひざの深い曲げ伸ばしNG'});
-      var r=[h('tr',{},h('td',{},nm),h('td',{},kn),h('td',{},sx),h('td',{},cd),h('td',{},ad),h('td',{},ci),h('td',{},h('button',{class:'btn small',onclick:function(){openBan=openBan===u.id?null:u.id;draw()}},'禁忌の活動（'+(u.ban||[]).length+'）')),h('td',{},h('button',{class:'btn small',onclick:function(){openMenu=openMenu===u.id?null:u.id;draw()}},'標準メニュー（'+(u.menu||[]).length+'）')),
-        h('td',{},h('button',{class:'btn small pri',onclick:function(){u.name=nm.value.trim()||u.name;u.kana=kn.value.trim();u.sex=sx.value;u.card=cd.value.trim();u.aid=ad.value;u.ci=ci.value.trim();commit()}},'保存'),' ',
+      var r=[h('tr',{},h('td',{},nm),h('td',{},kn),h('td',{},sx),h('td',{},cd),h('td',{},ad),h('td',{},ci),h('td',{},h('button',{class:'btn small',onclick:function(){openBan=openBan===u.id?null:u.id;openMenu=null;draw()}},'禁忌の活動（'+(u.ban||[]).length+'）')),h('td',{},h('button',{class:'btn small',onclick:function(){openMenu=openMenu===u.id?null:u.id;openBan=null;draw()}},'標準メニュー（'+(u.menu||[]).length+'）')),
+        h('td',{},h('button',{class:'btn small pri',onclick:function(){u.name=nm.value.trim()||u.name;u.kana=kn.value.trim();u.sex=sx.value;u.card=cd.value.trim();u.aid=ad.value;u.ci=ci.value.trim();commit();toastOK(u.name+' さんを保存しました')}},'保存'),' ',
           h('button',{class:'btn small danger',onclick:function(){if(confirmDel===u.id){S.users=S.users.filter(function(x){return x.id!==u.id});confirmDel=null;commit()}else{confirmDel=u.id;draw()}}},confirmDel===u.id?'もう一度押すと削除':'削除')))];
-      if(openBan===u.id)r.push(h('tr',{},h('td',{colspan:9},h('div',{style:'white-space:normal'},h('b',{},'禁忌にする活動（チェックした活動は、この方の「まだ」に出なくなります）：'),S.acts.map(function(a){return h('label',{class:'chk'},h('input',{type:'checkbox',checked:(u.ban||[]).indexOf(a.id)>=0,onchange:function(e){u.ban=(u.ban||[]).filter(function(x){return x!==a.id});if(e.target.checked)u.ban.push(a.id);save();draw()}}),a.icon+a.name)})))));
-      if(openMenu===u.id)r.push(h('tr',{},h('td',{colspan:9},h('div',{style:'white-space:normal'},S.acts.filter(function(a){return a.id!=='a19'&&a.id!=='a20'}).map(function(a){return h('label',{class:'chk'},h('input',{type:'checkbox',checked:(u.menu||[]).indexOf(a.id)>=0,onchange:function(e){u.menu=(u.menu||[]).filter(function(x){return x!==a.id});if(e.target.checked)u.menu.push(a.id);save()}}),a.icon+a.name)})))));
+      if(openBan===u.id)r.push(h('tr',{},h('td',{colspan:9},h('div',{style:'white-space:normal'},h('div',{style:'display:flex;gap:10px;align-items:center;margin-bottom:6px'},h('b',{},u.name+' さんの禁忌にする活動（チェックした活動は「まだ」に出なくなります。チェックすると自動で保存されます）'),h('button',{class:'btn small pri',onclick:function(){openBan=null;draw()}},'閉じる')),S.acts.map(function(a){return h('label',{class:'chk'},h('input',{type:'checkbox',checked:(u.ban||[]).indexOf(a.id)>=0,onchange:function(e){u.ban=(u.ban||[]).filter(function(x){return x!==a.id});if(e.target.checked)u.ban.push(a.id);commit();toastOK('保存しました')}}),a.icon+a.name)})))));
+      if(openMenu===u.id)r.push(h('tr',{},h('td',{colspan:9},h('div',{style:'white-space:normal'},h('div',{style:'display:flex;gap:10px;align-items:center;margin-bottom:6px'},h('b',{},u.name+' さんの標準メニュー（通常行う活動。チェックすると自動で保存されます）'),h('button',{class:'btn small pri',onclick:function(){openMenu=null;draw()}},'閉じる')),S.acts.filter(function(a){return a.id!=='a19'&&a.id!=='a20'}).map(function(a){return h('label',{class:'chk'},h('input',{type:'checkbox',checked:(u.menu||[]).indexOf(a.id)>=0,onchange:function(e){u.menu=(u.menu||[]).filter(function(x){return x!==a.id});if(e.target.checked)u.menu.push(a.id);commit();toastOK('保存しました')}}),a.icon+a.name)})))));
       return r});
     var nk=h('input',{class:'w2',placeholder:'ふりがな'}),nn=h('input',{class:'w2',placeholder:'利用者名'}),nc=h('input',{class:'w1',placeholder:'カードID'}),ns=sel([['F','女性'],['M','男性']],'F',function(){});
     return[h('p',{class:'note'},'歩行補助（車椅子・歩行器）を選ぶと、サイネージの名前の横にマークが出ます。禁忌メモは名前の下に赤で出ます。禁忌の活動にした活動は「まだ」に出なくなります。標準メニューは、その方が通常行う活動です。サイネージの「これから」（未実施）の判定に使います（試作では全曜日共通）。'),
       h('div',{class:'scroll'},h('table',{class:'tbl'},h('thead',{},h('tr',{},['氏名','ふりがな','性別','カードID','歩行補助','禁忌メモ','禁忌の活動','標準メニュー',''].map(function(t){return h('th',{},t)}))),h('tbody',{},rows))),
-      h('div',{class:'row'},nn,nk,ns,nc,h('button',{class:'btn pri small',onclick:function(){if(!nn.value.trim())return;S.users.push({id:'u'+uid(),name:nn.value.trim(),kana:nk.value.trim(),sex:ns.value,card:nc.value.trim()||('09'+pad(S.users.length+1)),menu:['a0'],aid:'',ci:'',ban:[]});commit()}},'利用者を追加'))]}
+      h('div',{class:'row'},nn,nk,ns,nc,h('button',{class:'btn pri small',onclick:function(){if(!nn.value.trim())return;S.users.push({id:'u'+uid(),name:nn.value.trim(),kana:nk.value.trim(),sex:ns.value,card:nc.value.trim()||('09'+pad(S.users.length+1)),menu:['a0'],aid:'',ci:'',ban:[]});commit();toastOK(nn.value.trim()+' さんを追加しました')}},'利用者を追加'))]}
   function tActs(){
     var ar=S.acts.map(function(a){var ic=h('input',{class:'w1',value:a.icon}),nm=h('input',{class:'w2',value:a.name}),md=sel([['device','据え置き（装置）'],['staff','スタッフ記録']],a.mode,function(){});
       return h('tr',{},h('td',{},ic),h('td',{},nm),h('td',{},md),h('td',{},h('button',{class:'btn small pri',onclick:function(){a.icon=ic.value;a.name=nm.value.trim()||a.name;a.mode=md.value;commit()}},'保存')))});
@@ -2146,7 +2147,7 @@ render();clkBuild();
 <script>
 /* 活動ボード バージョン表示と自動更新（サイネージ用） */
 (function(){
-var VERSION="0.3.0";
+var VERSION="0.3.1";
 var el=document.getElementById('ab-ver');if(el)el.textContent='v'+VERSION;
 function isSignage(){return /^#signage/.test(location.hash)}
 function check(){
