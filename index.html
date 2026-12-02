@@ -315,7 +315,7 @@ table.tbl{border-collapse:collapse;font-size:14px;min-width:100%}
 .ck-head .bd.n{background:#fdecd2}
 
 /* ===== 2面サイネージ（左：いま／右：全体） ===== */
-.sg{display:flex;flex-direction:row;align-items:stretch;padding:0;gap:0;background:linear-gradient(100deg,#0d1b38 0%,#17306a 50%,#2a2a63 100%);background-size:3840px 100%;background-position:var(--bgx,0px) 0;color:#f3f6fb}
+.sg{display:flex;flex-direction:row;align-items:stretch;padding:0;gap:0;background:linear-gradient(100deg,#0d1b38 0%,#17306a 50%,#2a2a63 100%);background-size:calc(3840px + var(--gap,0px)) 100%;background-position:var(--bgx,0px) 0;color:#f3f6fb}
 .sg-pane{width:1920px;height:1080px;flex:none;padding:22px 36px 18px;display:flex;flex-direction:column;gap:12px;position:relative}
 .sg-bezel{position:absolute;left:1913px;top:0;width:14px;height:1080px;background:#03060c;box-shadow:0 0 18px 6px rgba(0,0,0,.45);z-index:9}
 .sg-title .lg{background:none;border-radius:0;padding:0;margin:0}
@@ -378,7 +378,7 @@ table.tbl{border-collapse:collapse;font-size:14px;min-width:100%}
 
 /* 場面の切り替え（動的表示） */
 .sg-pane.tel{padding:0;overflow:hidden}
-.sg-pane.tel .tw{position:absolute;top:0;width:3840px;height:1080px}
+.sg-pane.tel .tw{position:absolute;top:0;width:3840px;height:1080px;transform-origin:0 0;transform:scaleX(var(--gk,1))}
 .sg-pane.tel .tl{position:absolute;left:0;white-space:nowrap;font-weight:900;color:#fff;letter-spacing:.06em;text-shadow:0 6px 30px rgba(0,0,0,.35);animation:telopRun linear both}
 .sg-pane.tel .tl.a{top:230px;font-size:200px;line-height:1.2}
 .sg-pane.tel .tl.b{top:560px;font-size:136px;line-height:1.3;color:var(--b-sunlight)}
@@ -443,7 +443,7 @@ table.tbl{border-collapse:collapse;font-size:14px;min-width:100%}
 .ck-pick .pb{align-self:center;font-family:inherit;font-size:38px;font-weight:900;line-height:1;padding:20px 80px;border-radius:999px;border:0;background:#ff7f00;color:#fff;cursor:pointer}
 .ck-x{flex:none;font-family:inherit;font-size:26px;font-weight:900;line-height:1;padding:12px 24px;border-radius:999px;border:3px solid #1d2b44;background:#fff;color:#1d2b44;cursor:pointer}
 .pmwrap{padding:0 !important;overflow:hidden}
-.pmwrap .pm-root{position:absolute;top:0}
+.pmwrap .pm-root{position:absolute;top:0;transform-origin:0 0;transform:scaleX(var(--gk,1))}
 .sgflow{margin-top:14px}
 .sgflow-h{font-size:14px;font-weight:700;margin-bottom:6px}
 .sgchip{display:inline-block;margin:4px 6px 4px 0;padding:6px 12px;border-radius:999px;border:1px solid currentColor;opacity:.65;font-size:13px}
@@ -1364,7 +1364,13 @@ function SgFlow(){
 function Signage(opt){
   var part=opt.part||'both',SW=part==='both'?3840:1920,st=stage(SW,1080,'sg'),root=st.inner,F={flash:null};
   function isAd(){return adNow(opt)}
-  root.style.setProperty('--bgx',part==='b'?'-1920px':'0px');
+  function gapPx(){return Math.max(0,Math.min(300,parseInt(S.set.gapPx,10)||0))}
+  function applyGap(){var G=gapPx();root.style.setProperty('--gk',String((3840+G)/3840));root.style.setProperty('--gap',G+'px');root.style.setProperty('--bgx',part==='b'?-(1920+G)+'px':'0px')}
+  applyGap();
+  function gridShow(){var G=gapPx(),W=3840+G,off=part==='b'?-(1920+G):0,sv='<svg xmlns="http://www.w3.org/2000/svg" width="'+W+'" height="1080" style="position:absolute;top:0;left:'+off+'px"><rect width="'+W+'" height="1080" fill="#101820"/><line x1="0" y1="0" x2="'+W+'" y2="1080" stroke="#ffd200" stroke-width="8"/><line x1="0" y1="1080" x2="'+W+'" y2="0" stroke="#47a0fb" stroke-width="8"/><line x1="0" y1="540" x2="'+W+'" y2="540" stroke="#fff" stroke-width="4"/>';
+    for(var x=0;x<=W;x+=100)sv+='<line x1="'+x+'" y1="0" x2="'+x+'" y2="1080" stroke="'+(x%500===0?'#ff7f00':'#445')+'" stroke-width="'+(x%500===0?6:2)+'"/><text x="'+(x+8)+'" y="'+(x%500===0?1060:1030)+'" fill="#fff" font-size="30">'+x+'</text>';
+    sv+='<circle cx="'+(W/2)+'" cy="540" r="260" fill="none" stroke="#fff" stroke-width="8"/><text x="'+(W/2)+'" y="1000" fill="#fff" font-size="40" text-anchor="middle">すき間 '+G+'px の補正中（線が左右でつながれば合っています）</text></svg>';
+    var d=document.createElement('div');d.style.cssText='position:relative;width:1920px;height:1080px;overflow:hidden;flex:none';d.innerHTML=sv;root.replaceChildren(d)}
   function pageInfo(vis){var per=S.set.per,pages=Math.max(1,Math.ceil(vis.length/per)),idx=Math.floor(Date.now()/(S.set.sec*1000))%pages;
     if(F.flash&&F.flash.until>Date.now()){var i=vis.findIndex(function(x){return x.id===F.flash.u});if(i>=0)idx=Math.floor(i/per)}
     return{pages:pages,idx:idx,per:per}}
@@ -1441,7 +1447,7 @@ function Signage(opt){
     {w:.26,bg:'k3',L:[['そんな想いを、','#10213a'],['介護とリハビリの力で。','#ffffff']],fx:'C'},
     {w:.22,bg:'k4',fin:1}];
   function telop(side,el,d){
-    var off=side==='R'?-1920:0,W=3600,LH=1.08,t0=0,kids=[],WC=['#ff7f00','#ffd200','#47a0fb'];
+    var off=side==='R'?-(1920+gapPx()):0,W=3600,LH=1.08,t0=0,kids=[],WC=['#ff7f00','#ffd200','#47a0fb'];
     function dl(ms){return'animation-delay:'+Math.round(ms-el)+'ms;'}
     KT.forEach(function(B,bi){
       var st=Math.round(t0*d),en=bi===KT.length-1?d+8000:Math.round((t0+B.w)*d);t0+=B.w;
@@ -1564,6 +1570,7 @@ function Signage(opt){
   function pmShow(cs,key){
     if(part!=='b'&&!F.pmL)F.pmL=pmWrap(0);
     if(part!=='a'&&!F.pmR)F.pmR=pmWrap(-1920);
+    if(F.pmR)F.pmR.m.root.style.left=-(1920+gapPx())+'px';
     F.pmT0=Date.now()-cs.el;F.pmOn=true;
     if(F.shown!==key){F.shown=key;var kids=[];
       if(part!=='b')kids.push(F.pmL.w);if(part!=='a')kids.push(F.pmR.w);
@@ -1598,7 +1605,7 @@ function Signage(opt){
     F.tk.querySelector('.trk').style.animationDelay='-'+((Date.now()/1000)%F.tkDur).toFixed(2)+'s';
     root.classList.add('tkon');if(F.tk.parentNode!==root)root.appendChild(F.tk)}
   function clearBars(){root.classList.remove('tkon');root.classList.remove('nbon');[F.tk,F.nb].forEach(function(e){if(e&&e.parentNode)e.parentNode.removeChild(e)});F.tk=null;F.nb=null;F.tkKey='';F.nbKey=''}
-  function update(){update0();if(isAd())clearBars();else{syncTk();syncNb()}}
+  function update(){applyGap();if(opt.force==='grid'){gridShow();return}update0();if(isAd())clearBars();else{syncTk();syncNb()}}
   function update0(){
     var now=new Date(Date.now()),today=dk(now.getTime()),vis=todayVisitors(),cs=curScene(),kids=[],key=cs.cyc+':'+cs.s.k+(cs.fl?'f':'')+':'+cs.idx+(cs.nk?':'+cs.nk:'');
     if(cs.s.k==='P'){pmShow(cs,key);return}
@@ -1910,8 +1917,10 @@ function Staff(){
           h('button',{class:'btn small',onclick:function(){if(sy.au)sy.au.signOut()}},'ログアウト'))]
       :h('p',{class:'note'},'クラウド同期は、まだ設定されていません（Firebaseの設定が入っていません）。いまは、この端末の中だけで動いています。'),
       h('hr',{style:'border:0;border-top:1px solid var(--line);width:100%'})];
+    var gp=h('input',{type:'number',value:S.set.gapPx||0,min:0,max:300,style:'width:90px'});
     var inp={};return cloud.concat([h('p',{class:'note'},'天気は気象庁の予報（千葉県北西部）をそのまま表示します。本番では30分ごとに自動で更新します（この試作では11/4 11:00発表の内容を見本として表示しています）。'),h('div',{class:'kv'},F.map(function(f){inp[f[0]]=h('input',{type:'number',value:S.set[f[0]],min:1});return[h('label',{},f[1]),inp[f[0]]]})),
-      h('div',{class:'row'},h('button',{class:'btn pri',onclick:function(){F.forEach(function(f){var v=parseInt(inp[f[0]].value,10);if(v>0)S.set[f[0]]=v});msg='保存しました';commit()}},'保存'),h('span',{class:'msg'},msg)),
+      h('div',{class:'kv'},h('label',{},'モニター枠のすき間（px）'),h('span',{},gp,h('span',{class:'note'},'　2面の間の見えない幅。55インチ（FHD）は1pxが約0.63mm。左右の画面の端どうしの距離（mm）÷0.63で換算。0で補正なし。確認用：#signage-a-grid / #signage-b-grid'))),
+      h('div',{class:'row'},h('button',{class:'btn pri',onclick:function(){F.forEach(function(f){var v=parseInt(inp[f[0]].value,10);if(v>0)S.set[f[0]]=v});S.set.gapPx=Math.max(0,Math.min(300,parseInt(gp.value,10)||0));msg='保存しました';commit();toastOK('保存しました')}},'保存'),h('span',{class:'msg'},msg)),
       h('hr',{style:'border:0;border-top:1px solid var(--line);width:100%'}),
       h('p',{class:'note'},'見本データを初期状態に戻します（登録した内容は消えます）。'),
       h('div',{},h('button',{class:'btn danger',onclick:function(){if(confirmReset){S=seed();confirmReset=false;commit()}else{confirmReset=true;draw()}}},confirmReset?'もう一度押すと初期化します':'見本データを初期化'))])}
@@ -2063,7 +2072,7 @@ function render(){
   if(r==='demo'||r==='')kids.push(h('div',{class:'hero'},h('div',{class:'hero-a',html:ART.scene(1200,150,{sunX:.5,palms:[[.66,.95,.15,11],[.78,.62,.1,12],[.95,.9,-.15,13]]})}),h('div',{class:'hero-t'},h('span',{html:ART.logo(70),style:'display:inline-flex;background:#fff;border-radius:14px;padding:6px 12px'}),h('div',{},h('div',{class:'hero-h'},'活動ボード'),h('div',{class:'hero-s'},'旅行に行けるカラダをつくる！')))));
   if(r==='reader'){kids.push(Reader())}
   else if(r==='check'){var c=Check();kids.push(c,fsBtn(c),h('p',{class:'note'},'読取装置の画面で「確認用」の装置をタップすると、ここに表示されます（同じブラウザの別タブでも連動します）。'))}
-  else if(r.indexOf('signage')===0){var m=/^signage-([ab])(-n|-ad)?$/.exec(r),sg=Signage(m?{part:m[1],real:true,force:m[2]==='-n'?'names':m[2]==='-ad'?'ad':null}:{part:'both',bezel:true});
+  else if(r.indexOf('signage')===0){var m=/^signage-([ab])(-n|-ad|-grid)?$/.exec(r),sg=Signage(m?{part:m[1],real:true,force:m[2]==='-n'?'names':m[2]==='-ad'?'ad':m[2]==='-grid'?'grid':null}:{part:'both',bezel:true});
     if(m){document.body.classList.add('kiosk');kids=[h('div',{class:'kiosk-wrap'},sg)]}else kids.push(sg,fsBtn(sg),h('p',{class:'note'},'実機では、左のモニターで #signage-a、右のモニターで #signage-b を開きます（ここでは2面を並べて表示し、中央の黒い線がモニターの枠です）。'));}
   else if(r==='staff'){kids.push(Staff())}
   else if(r==='loc'){kids.push(Loc())}
@@ -2152,7 +2161,7 @@ render();clkBuild();
 <script>
 /* 活動ボード バージョン表示と自動更新（サイネージ用） */
 (function(){
-var VERSION="0.3.2";
+var VERSION="0.3.3";
 var el=document.getElementById('ab-ver');if(el)el.textContent='v'+VERSION;
 function isSignage(){return /^#signage/.test(location.hash)}
 function check(){
