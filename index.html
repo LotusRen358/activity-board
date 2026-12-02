@@ -28,7 +28,12 @@ body{background:var(--bg);color:var(--fg);font-family:var(--font);font-size:15px
 *{box-sizing:border-box}
 body.kiosk{padding:0;margin:0;background:#000;overflow:hidden;cursor:none}
 body.kiosk .wrap{max-width:none;margin:0;gap:0}
-body.kiosk #ab-ver{opacity:.25!important}
+body.kiosk #ab-ver,body.kiosk #ab-sync{opacity:.25!important}
+.ab-login{position:fixed;left:0;top:0;right:0;bottom:0;z-index:1000;background:rgba(10,20,40,.9);display:none;align-items:center;justify-content:center;padding:16px}
+.ab-login,.ab-login *{cursor:auto!important}
+.ab-lbox{background:var(--surface);color:var(--fg);border-radius:16px;padding:24px;width:min(380px,100%);display:flex;flex-direction:column;gap:12px}
+.ab-lbox input{font-size:20px;padding:10px 12px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--fg)}
+.ab-lmsg{min-height:1.4em;color:var(--bad);font-weight:700}
 .kiosk-wrap{position:fixed;left:0;top:0;right:0;bottom:0;background:#000;display:flex;align-items:center;justify-content:center}
 .kiosk-wrap .stage-outer{width:min(100vw,calc(100vh*1.77778));max-width:none}
 h1,h2,h3{margin:0;line-height:1.35;text-wrap:balance}
@@ -666,6 +671,7 @@ table.tbl{border-collapse:collapse;font-size:14px;min-width:100%}
 .dtc-ps .btn{display:flex;flex-direction:column;align-items:flex-start;gap:0;text-align:left}.dtc-ps small{font-size:11px;opacity:.75}
 .dtc-lb{display:flex;gap:6px;align-items:center;font-size:13px}.dtc-panel .note{margin:0;font-size:12px}
 </style>
+<script src="firebase-config.js"></script>
 <div id="app" class="wrap"></div>
 <script>
 (function(){
@@ -748,7 +754,7 @@ function TIPS0(){return[
  {id:uid(),title:'深呼吸でリラックス',body:'4つ数えながら鼻から吸って、ゆっくり口から吐きましょう。'}]}
 var S=null,IDX=null;
 function load(){try{var s=localStorage.getItem(LSK);if(s){var o=JSON.parse(s);if(o&&o.v===5)return o}}catch(e){}return null}
-function save(){IDX=null;try{localStorage.setItem(LSK,JSON.stringify(S))}catch(e){}}
+function save(){IDX=null;try{localStorage.setItem(LSK,JSON.stringify(S))}catch(e){}if(typeof syncSoon==='function')syncSoon()}
 S=load()||seed();S.set=Object.assign({sceneSec:20,infoSec:14,wxSec:16,telopSec:30,rikoSec:7},S.set);if(!S.riko)S.riko=RIKO0();S.riko.forEach(function(it){if(!it.img&&RIKOMAP[it.a])it.img=RIKOMAP[it.a]});
 (function(){
   if(!S.acts.some(function(a){return a.id==='a0'})){
@@ -777,6 +783,83 @@ var bc=null;try{bc=new BroadcastChannel('dcb-demo-v2')}catch(e){}
 function emit(t,p){bus.fire(t,p);try{bc&&bc.postMessage({t:t,p:p})}catch(e){}}
 if(bc)bc.onmessage=function(e){var m=e.data||{};if(m.t==='data'){var o=load();if(o){S=o;IDX=null}}bus.fire(m.t,m.p)};
 function commit(){save();emit('data')}
+
+/* ---------- クラウド同期（Firebase：設定と、直近3日分の活動記録） ---------- */
+var FBV='10.12.2',FBC=window.FB_CONFIG,FBE=window.FB_STAFF_EMAIL||'staff@tida-board.example';
+var sy={fs:null,au:null,u:null,known:{},cfg:'',init:false,timer:0,stat:'',un:[],first:true,dev:Math.random().toString(36).slice(2,8),cfgOn:!!(FBC&&FBC.apiKey)};
+function syStat(t){sy.stat=t;var e=document.getElementById('ab-sync');if(e)e.textContent=t?'同期：'+t:''}
+function cfgPart(){var o={};Object.keys(S).forEach(function(k){if(k!=='logs'&&k!=='simStash'&&k!=='simTransBak')o[k]=S[k]});return o}
+function syCut(){var d=new Date(Date.now());d.setHours(0,0,0,0);return d.getTime()-2*86400000}
+function syPaused(){return typeof CLK!=='undefined'&&CLK.st&&CLK.st.on}
+function syncSoon(){if(!sy||!sy.fs||!sy.u)return;clearTimeout(sy.timer);sy.timer=setTimeout(function(){syncOut(false)},700)}
+function syncOut(force){
+  if(!sy.fs||!sy.u||syPaused())return;
+  if(!sy.init&&!force)return;
+  var db=sy.fs,cut=syCut(),ops=[],cur={};
+  S.logs.forEach(function(l){if(l.t>=cut&&l.d!=='sim'){cur[l.id]=1;if(force||sy.known[l.id]==null)ops.push(['set',l])}});
+  Object.keys(sy.known).forEach(function(id){if(!cur[id]&&sy.known[id]>=cut)ops.push(['del',id])});
+  var i=0;
+  function next(){
+    if(i>=ops.length)return cfgOut();
+    var chunk=ops.slice(i,i+400),b=db.batch();
+    chunk.forEach(function(o){
+      if(o[0]==='set'){var l=o[1];b.set(db.collection('logs').doc(l.id),{u:l.u,a:l.a,t:l.t,d:l.d||''})}
+      else b.delete(db.collection('logs').doc(o[1]))});
+    return b.commit().then(function(){
+      chunk.forEach(function(o){if(o[0]==='set')sy.known[o[1].id]=o[1].t;else delete sy.known[o[1]]});
+      i+=400;return next()})}
+  function cfgOut(){
+    var cs=JSON.stringify(cfgPart());
+    if(!force&&cs===sy.cfg)return;
+    if(cs.length>900000){syStat('設定が大きすぎて保存できません');return}
+    return db.collection('board').doc('config').set({json:cs,v:5,by:sy.dev,ts:Date.now()}).then(function(){sy.cfg=cs;sy.init=true;syStat('接続中')})}
+  Promise.resolve(next()).catch(function(){syStat('保存に失敗しました（通信を確認してください）')})}
+function syncIn(){
+  var db=sy.fs;sy.un.forEach(function(f){f()});sy.un=[];
+  sy.un.push(db.collection('board').doc('config').onSnapshot(function(snap){
+    if(!snap.exists){sy.init=false;syStat('クラウドは空です（職員用→設定で初期登録）');return}
+    sy.init=true;var d=snap.data();
+    if(d.json&&d.json!==sy.cfg){try{var o=JSON.parse(d.json);Object.keys(o).forEach(function(k){S[k]=o[k]});sy.cfg=d.json;IDX=null;save();emit('data')}catch(e){}}
+    syStat('接続中')},function(){syStat('接続できません（権限か通信を確認してください）')}));
+  sy.un.push(db.collection('logs').where('t','>=',syCut()).onSnapshot(function(qs){
+    var ch=false,fresh=[],byId={};S.logs.forEach(function(l){byId[l.id]=l});
+    qs.docChanges().forEach(function(c){
+      var id=c.doc.id,d=c.doc.data();
+      if(c.type==='removed'){delete sy.known[id];if(byId[id]){S.logs=S.logs.filter(function(l){return l.id!==id});delete byId[id];ch=true}return}
+      sy.known[id]=d.t;
+      if(!byId[id]){var l={id:id,u:d.u,a:d.a,t:d.t,d:d.d};S.logs.push(l);byId[id]=l;ch=true;if(!sy.first&&Date.now()-d.t<20000&&d.a!=='_visit')fresh.push(l)}
+      else if(byId[id].t!==d.t||byId[id].a!==d.a||byId[id].u!==d.u){byId[id].t=d.t;byId[id].a=d.a;byId[id].u=d.u;ch=true}});
+    sy.first=false;
+    if(ch){S.logs.sort(function(a,b){return a.t-b.t});IDX=null;save();emit('data');
+      fresh.forEach(function(l){try{var n=actLogs(l.u,dk(l.t)).filter(function(x){return x.a===l.a}).length;emit('reg',{u:l.u,a:l.a,n:n,t:l.t})}catch(e){}})}
+  },function(){}))}
+function syLoad(src){return new Promise(function(ok,ng){var e=document.createElement('script');e.src=src;e.onload=ok;e.onerror=ng;document.head.appendChild(e)})}
+function syLogin(msg){
+  var e=document.getElementById('ab-login');
+  if(!e){
+    var inp=h('input',{type:'password',placeholder:'職員の合言葉',autocomplete:'current-password',id:'ab-pw'}),m=h('div',{class:'ab-lmsg',id:'ab-lmsg'});
+    function go(){var v=inp.value;if(!v)return;m.textContent='確認しています…';
+      sy.au.signInWithEmailAndPassword(FBE,v).catch(function(er){m.textContent=(er&&(er.code==='auth/network-request-failed'))?'ネットにつながりません':'合言葉が違います'})}
+    inp.addEventListener('keydown',function(ev){if(ev.key==='Enter')go()});
+    e=h('div',{id:'ab-login',class:'ab-login'},h('div',{class:'ab-lbox'},h('h2',{},'活動ボード　職員ログイン'),h('p',{class:'note'},'職員の合言葉を入れて、Enterキーを押してください。'),inp,h('button',{class:'btn pri',onclick:go},'ログイン'),m));
+    document.body.appendChild(e)}
+  e.style.display='flex';if(msg)document.getElementById('ab-lmsg').textContent=msg;
+  setTimeout(function(){var i=document.getElementById('ab-pw');if(i)i.focus()},50)}
+function syHide(){var e=document.getElementById('ab-login');if(e)e.style.display='none'}
+function syStart(){
+  if(!sy.cfgOn)return;
+  syStat('接続準備中');
+  var B='https://www.gstatic.com/firebasejs/'+FBV+'/';
+  syLoad(B+'firebase-app-compat.js').then(function(){return syLoad(B+'firebase-auth-compat.js')}).then(function(){return syLoad(B+'firebase-firestore-compat.js')}).then(function(){
+    firebase.initializeApp(FBC);sy.au=firebase.auth();sy.fs=firebase.firestore();
+    try{sy.fs.enablePersistence({synchronizeTabs:true}).catch(function(){})}catch(e){}
+    sy.au.onAuthStateChanged(function(u){
+      sy.u=u;
+      if(u){syHide();syncIn();syStat('接続中')}
+      else{sy.un.forEach(function(f){f()});sy.un=[];sy.init=false;sy.first=true;syStat('ログイン待ち');syLogin()}})
+  }).catch(function(){syStat('オフライン（この端末の中だけで動いています）')})}
+window.__abSync=sy;window.__abTest={tap:tap,save:save,get S(){return S}};
+setTimeout(syStart,0);
 
 /* ---------- 集計 ---------- */
 function nameEl(u,tag){var r=h('ruby',{},u.name,h('rt',{},u.kana||''));return h(tag||'span',{},r,'様')}
@@ -1813,11 +1896,19 @@ function Staff(){
       h('p',{class:'note'},'※ 本番ではこの内容を、PDFで出力します。'))}
   function tSet(){
     var F=[['per','サイネージ：1画面に表示する人数（遠くから読むため4名を基本に、最大5名）'],['sec','サイネージ：利用者一覧の1ページの表示秒数'],['sceneSec','サイネージ：活動状況を左右で入れ替える間隔（秒）'],['infoSec','サイネージ：プチ情報を1面全体に出す秒数'],['wxSec','サイネージ：天気を2面全体に出す秒数'],['rikoSec','サイネージ：リョコリハ紹介の1項目あたりの表示秒数'],['telopSec','サイネージ：テロップを2面全体に流す秒数'],['tabiSec','サイネージ：旅の名所1か所あたりの表示秒数'],['transSec','サイネージ：送迎表示の1ページあたりの秒数'],['tabiIdleSec','確認タブレット：待ち受けの旅の名所を切り替える秒数'],['transNoticeMin','送迎：到着（出発）の何分前から、画面下に「まもなく到着」の帯を出すか（分）'],['transSoonMin','送迎：到着（出発）の何分前から、左の1面に通知カードを出すか（分）'],['transLateMin','送迎：到着予定から何分たっても誰も登録がなければ、遅延テロップを流すか（分）'],['noticeSec','小さなお知らせカードの切り替え秒数'],['dupSec','重複とみなす秒数（同じ装置への再タッチ）'],['checkSec','確認画面の表示秒数']];
-    var inp={};return[h('p',{class:'note'},'天気は気象庁の予報（千葉県北西部）をそのまま表示します。本番では30分ごとに自動で更新します（この試作では11/4 11:00発表の内容を見本として表示しています）。'),h('div',{class:'kv'},F.map(function(f){inp[f[0]]=h('input',{type:'number',value:S.set[f[0]],min:1});return[h('label',{},f[1]),inp[f[0]]]})),
+    var cloud=[h('h3',{},'クラウド同期（Firebase）'),
+      sy.cfgOn?[
+        h('p',{class:'note'},'いまの状態：'+(sy.stat||'未接続')+'。職員のPCで登録した内容は、サイネージにも反映されます（活動の記録は直近3日分、設定は全部を共有します）。'),
+        h('div',{class:'row'},
+          h('button',{class:'btn small'+(sy.init?'':' pri'),onclick:function(){if(!sy.u){msg='先にログインしてください';draw();return}if(window.__cloudC){window.__cloudC=false;syncOut(true);msg='クラウドに登録しました';draw()}else{window.__cloudC=true;draw()}}},window.__cloudC?'もう一度押すと、クラウドの内容を、この端末の内容に置き換えます':'この端末の内容を、クラウドに初期登録する'),
+          h('button',{class:'btn small',onclick:function(){if(sy.au)sy.au.signOut()}},'ログアウト'))]
+      :h('p',{class:'note'},'クラウド同期は、まだ設定されていません（Firebaseの設定が入っていません）。いまは、この端末の中だけで動いています。'),
+      h('hr',{style:'border:0;border-top:1px solid var(--line);width:100%'})];
+    var inp={};return cloud.concat([h('p',{class:'note'},'天気は気象庁の予報（千葉県北西部）をそのまま表示します。本番では30分ごとに自動で更新します（この試作では11/4 11:00発表の内容を見本として表示しています）。'),h('div',{class:'kv'},F.map(function(f){inp[f[0]]=h('input',{type:'number',value:S.set[f[0]],min:1});return[h('label',{},f[1]),inp[f[0]]]})),
       h('div',{class:'row'},h('button',{class:'btn pri',onclick:function(){F.forEach(function(f){var v=parseInt(inp[f[0]].value,10);if(v>0)S.set[f[0]]=v});msg='保存しました';commit()}},'保存'),h('span',{class:'msg'},msg)),
       h('hr',{style:'border:0;border-top:1px solid var(--line);width:100%'}),
       h('p',{class:'note'},'見本データを初期状態に戻します（登録した内容は消えます）。'),
-      h('div',{},h('button',{class:'btn danger',onclick:function(){if(confirmReset){S=seed();confirmReset=false;commit()}else{confirmReset=true;draw()}}},confirmReset?'もう一度押すと初期化します':'見本データを初期化'))]}
+      h('div',{},h('button',{class:'btn danger',onclick:function(){if(confirmReset){S=seed();confirmReset=false;commit()}else{confirmReset=true;draw()}}},confirmReset?'もう一度押すと初期化します':'見本データを初期化'))])}
   function draw(){
     var body={today:tToday,group:tGroup,plan:tPlan,users:tUsers,acts:tActs,notice:tNotice,tips:tTips,riko:tRiko,scenes:tScenes,trans:tTrans,out:tOut,set:tSet}[tab]();
     root.replaceChildren(h('h2',{},'職員用画面'),h('div',{class:'tabs'},TABS.map(function(t){return h('button',{class:'btn small'+(tab===t[0]?' pri':''),onclick:function(){tab=t[0];msg='';draw()}},t[1])})),h('div',{style:'display:flex;flex-direction:column;gap:10px'},body))}
@@ -2050,11 +2141,12 @@ render();clkBuild();
 })();
 </script>
 
+<div id="ab-sync" style="position:fixed;left:6px;bottom:4px;font:11px/1 sans-serif;color:#888;opacity:.7;z-index:5;pointer-events:none"></div>
 <div id="ab-ver" style="position:fixed;right:6px;bottom:4px;font:11px/1 sans-serif;color:#888;opacity:.7;z-index:5;pointer-events:none"></div>
 <script>
 /* 活動ボード バージョン表示と自動更新（サイネージ用） */
 (function(){
-var VERSION="0.2.0";
+var VERSION="0.3.0";
 var el=document.getElementById('ab-ver');if(el)el.textContent='v'+VERSION;
 function isSignage(){return /^#signage/.test(location.hash)}
 function check(){
