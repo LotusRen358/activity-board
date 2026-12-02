@@ -952,6 +952,8 @@ function stage(w,hh,cls){
 var live=[];
 function sub(t,f){live.push(bus.on(t,f))}
 function every(f,ms){var id=setInterval(f,ms);live.push(function(){clearInterval(id)})}
+// 壁時計に揃えて動かす（2面のChromeが同じ瞬間に更新されるように）
+function everyGrid(f,ms){var id=0,stop=false;function loop(){if(stop)return;try{f()}catch(e){}id=setTimeout(loop,ms-Date.now()%ms+3)}id=setTimeout(loop,ms-Date.now()%ms+3);live.push(function(){stop=true;clearTimeout(id)})}
 var WD='日月火水木金土';
 var rgid=0;
 function ringSvg(sz,frac,sw,track,txt,tcol,fsz){var id='rg'+(++rgid),r=(sz-sw)/2,C=2*Math.PI*r,c=sz/2;
@@ -1633,7 +1635,10 @@ function Signage(opt){
     root.replaceChildren.apply(root,kids)}
   sub('data',update);sub('wx',update);
   sub('reg',function(p){var u=getUser(p.u),a=getAct(p.a);F.flash={u:p.u,until:Date.now()+7000,text:'✓ '+u.name+' 様　'+a.name+'　'+p.n+'回目'};update()});
-  every(update,1000);update();return st.outer}
+  var lastSec=0,lastKey='';
+  function tick(){var n=Date.now(),sec=Math.floor(n/1000),k='';try{var c=curScene();k=c.cyc+':'+c.s.k+':'+c.idx+(c.nk||'')+(c.fl?'f':'')}catch(e){}
+    if(sec!==lastSec||k!==lastKey){lastSec=sec;lastKey=k;update()}}
+  everyGrid(tick,250);update();return st.outer}
 
 /* ---------- 利用者確認タブレット ---------- */
 function Check(){
@@ -2147,7 +2152,7 @@ render();clkBuild();
 <script>
 /* 活動ボード バージョン表示と自動更新（サイネージ用） */
 (function(){
-var VERSION="0.3.1";
+var VERSION="0.3.2";
 var el=document.getElementById('ab-ver');if(el)el.textContent='v'+VERSION;
 function isSignage(){return /^#signage/.test(location.hash)}
 function check(){
