@@ -124,6 +124,9 @@ if ($inHours) {
         $chrome = Find-Chrome
         if (-not $chrome) { Write-Log 'chrome.exe not found'; exit 1 }
         if ((Get-State) -ne 'on') { Wake-Display }
+        # minimize every other window so that the signage windows end up in front
+        try { (New-Object -ComObject Shell.Application).MinimizeAll() } catch {}
+        Start-Sleep -Milliseconds 800
         $left = $screens[0]
         $right = $screens[$screens.Count - 1]
         if ($Cfg.leftIsA -eq $false) { $tmp = $left; $left = $right; $right = $tmp }
