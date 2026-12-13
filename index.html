@@ -317,6 +317,7 @@ table.tbl{border-collapse:collapse;font-size:14px;min-width:100%}
 /* ===== 2面サイネージ（左：いま／右：全体） ===== */
 .sg{display:flex;flex-direction:row;align-items:stretch;padding:0;gap:0;background:linear-gradient(100deg,#0d1b38 0%,#17306a 50%,#2a2a63 100%);background-size:calc(3840px + var(--gap,0px)) 100%;background-position:var(--bgx,0px) 0;color:#f3f6fb}
 .sg-pane{width:1920px;height:1080px;flex:none;padding:22px 36px 18px;display:flex;flex-direction:column;gap:12px;position:relative}
+.live{display:flex;flex-direction:column;gap:14px;padding:16px;min-height:100vh;background:#0e1626;color:#fff;box-sizing:border-box}.live-top{display:flex;gap:14px;align-items:center;flex-wrap:wrap}.live-big{flex:1;min-height:46vh;border-radius:24px;background:#1b2740;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:20px}.live-big.ok{background:#1f8a3b}.live-big.bad{background:#c0392b}.live-big.dup{background:#c28a00}.live-big.off{background:#2864c8}.live-t{font:900 clamp(28px,6vw,72px)/1.25 sans-serif}.live-id{font:600 clamp(16px,2.5vw,28px)/1.3 monospace;opacity:.85}.live-h{display:flex;flex-direction:column;gap:4px;font:14px/1.4 monospace;opacity:.85}.lh.bad{color:#ff9f9f}.lh.ok{color:#9fe8b0}.lh.dup{color:#ffd877}.unk{border:1px dashed var(--line,#bbb);border-radius:12px;padding:10px;margin-bottom:8px}
 .sg-bezel{position:absolute;left:1913px;top:0;width:14px;height:1080px;background:#03060c;box-shadow:0 0 18px 6px rgba(0,0,0,.45);z-index:9}
 .sg-title .lg{background:none;border-radius:0;padding:0;margin:0}
 .sg-dots{margin-left:auto}
@@ -941,11 +942,15 @@ function activeNotices(now){now=now||new Date();var d=dk(now),m=now.getHours()*6
 
 /* ---------- 読取（装置のふるまい） ---------- */
 var offline=false;
+function normCard(c){return String(c==null?'':c).toUpperCase().replace(/[^0-9A-Z]/g,'').replace(/^0+/,'')}
+function noteUnknown(card){var c=String(card).trim().toUpperCase();if(!c||c==='9999')return;var L=S.unk||(S.unk=[]),n=normCard(c),now=Date.now(),f=L.find(function(x){return normCard(x.c)===n});
+  if(f){f.t=now;f.n=(f.n||1)+1}else{L.unshift({c:c,t:now,n:1});if(L.length>20)L.length=20}
+  L.sort(function(a,b){return b.t-a.t});save();emit('data')}
 function tap(devId,card){
   var dev=S.devices.find(function(d){return d.id===devId}),now=Date.now();
   if(offline)return{res:'off',text:'サーバーにつながりません'};
-  var u=S.users.find(function(x){return x.card===card});
-  if(!u)return{res:'bad',text:'未登録のカードです'};
+  var nc=normCard(card),u=nc?S.users.find(function(x){return normCard(x.card)===nc}):null;
+  if(!u){noteUnknown(card);return{res:'bad',text:'未登録のカードです'}}
   if(dev.kind==='check'){emit('check',{u:u.id});return{res:'ok',text:u.name+' 様'}}
   for(var i=S.logs.length-1;i>=0&&i>S.logs.length-400;i--){var l=S.logs[i];if(now-l.t>S.set.dupSec*1000)break;
     if(l.u===u.id&&l.a===dev.act&&l.d===devId)return{res:'dup',text:u.name+' 様：すでに登録済み'}}
@@ -1743,6 +1748,37 @@ function Reader(){
   sub('data',function(){if(!root.contains(document.activeElement))draw()});
   draw();return root}
 
+/* ---------- 実機の読取（USBカードリーダー＝キーボード入力タイプ用） ---------- */
+function LiveReader(){
+  var LK='abLiveDev',dev='';try{dev=localStorage.getItem(LK)||''}catch(e){}
+  var acts=S.devices.filter(function(d){return d.kind==='act'});
+  if(!acts.some(function(d){return d.id===dev}))dev=(acts[0]||{}).id||'';
+  var root=h('div',{class:'live'}),buf='',lastT=0,st={res:'',text:'カードをかざしてください',id:'',until:0},tm=0,hist=[];
+  function draw(){
+    var on=st.until>Date.now();
+    root.replaceChildren(
+      h('div',{class:'live-top'},h('b',{},'実機の読取'),
+        h('label',{},'この装置の場所：',h('select',{onchange:function(e){dev=e.target.value;try{localStorage.setItem(LK,dev)}catch(x){}draw()}},acts.map(function(d){return h('option',{value:d.id,selected:d.id===dev},d.name)}))),
+        h('span',{class:'note'},'USBカードリーダーをつないで、カードをかざします。この画面を開いたままにしてください。')),
+      h('div',{class:'live-big '+(on?st.res:'')},h('div',{class:'live-t'},on?st.text:'カードをかざしてください'),
+        h('div',{class:'live-id'},on&&st.id?'カード番号：'+st.id:'')),
+      h('div',{class:'live-h'},hist.map(function(x){return h('div',{class:'lh '+x.res},new Date(x.t).toLocaleTimeString('ja-JP')+'　'+x.id+'　'+x.text)})))}
+  function submit(code){
+    var r;try{r=tap(dev,code)}catch(e){r={res:'bad',text:'読み取りエラー'}}
+    st={res:r.res,text:r.text,id:code,until:Date.now()+2500};beep(r.res);
+    hist.unshift({t:Date.now(),id:code,res:r.res,text:r.text});if(hist.length>8)hist.length=8;
+    draw();clearTimeout(tm);tm=setTimeout(draw,2600)}
+  function onKey(e){
+    if(!root.isConnected)return;
+    var a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))return;
+    var n=Date.now();if(n-lastT>1500)buf='';lastT=n;
+    if(e.key==='Enter'){if(buf.length>=4){var c=buf;buf='';submit(c)}else buf='';return}
+    if(e.key&&e.key.length===1)buf+=e.key}
+  document.addEventListener('keydown',onKey);
+  live.push(function(){document.removeEventListener('keydown',onKey)});
+  window.__abLive={submit:submit};
+  draw();return root}
+
 /* ---------- 職員用 ---------- */
 function Staff(){
   var root=h('div',{class:'panel'}),tab='today',mode='add',msg='',gAct='a10',gSel={},oUser='',oRange='month',repUser='',openMenu=null,confirmReset=false,confirmDel=null,openBan=null;
@@ -1790,9 +1826,17 @@ function Staff(){
       if(openBan===u.id)r.push(h('tr',{},h('td',{colspan:9},h('div',{style:'white-space:normal'},h('div',{style:'display:flex;gap:10px;align-items:center;margin-bottom:6px'},h('b',{},u.name+' さんの禁忌にする活動（チェックした活動は「まだ」に出なくなります。チェックすると自動で保存されます）'),h('button',{class:'btn small pri',onclick:function(){openBan=null;draw()}},'閉じる')),S.acts.map(function(a){return h('label',{class:'chk'},h('input',{type:'checkbox',checked:(u.ban||[]).indexOf(a.id)>=0,onchange:function(e){u.ban=(u.ban||[]).filter(function(x){return x!==a.id});if(e.target.checked)u.ban.push(a.id);commit();toastOK('保存しました')}}),a.icon+a.name)})))));
       if(openMenu===u.id)r.push(h('tr',{},h('td',{colspan:9},h('div',{style:'white-space:normal'},h('div',{style:'display:flex;gap:10px;align-items:center;margin-bottom:6px'},h('b',{},u.name+' さんの標準メニュー（通常行う活動。チェックすると自動で保存されます）'),h('button',{class:'btn small pri',onclick:function(){openMenu=null;draw()}},'閉じる')),S.acts.filter(function(a){return a.id!=='a19'&&a.id!=='a20'}).map(function(a){return h('label',{class:'chk'},h('input',{type:'checkbox',checked:(u.menu||[]).indexOf(a.id)>=0,onchange:function(e){u.menu=(u.menu||[]).filter(function(x){return x!==a.id});if(e.target.checked)u.menu.push(a.id);commit();toastOK('保存しました')}}),a.icon+a.name)})))));
       return r});
+    var unk=(S.unk||[]).filter(function(x){return!S.users.some(function(u){return normCard(u.card)===normCard(x.c)})});
+    var asg=h('div',{class:'unk'},h('h3',{},'最近読み取った、未登録のカード'),
+      unk.length?[h('p',{class:'note'},'新しいカードを読取装置にかざしたあと、ここで利用者に割り当てます。'),unk.map(function(x){
+        var us=sel([['','利用者を選ぶ']].concat(S.users.map(function(u){return[u.id,u.name]})),'',function(){});
+        return h('div',{class:'row'},h('b',{},x.c),h('span',{class:'note'},new Date(x.t).toLocaleString('ja-JP')+'（'+(x.n||1)+'回）'),us,
+          h('button',{class:'btn small pri',onclick:function(){var uu=S.users.find(function(z){return z.id===us.value});if(!uu){toastOK('利用者を選んでください');return}uu.card=x.c;S.unk=S.unk.filter(function(z){return z!==x});commit();toastOK(uu.name+' さんにカードを割り当てました')}},'割り当てる'),
+          h('button',{class:'btn small',onclick:function(){S.unk=S.unk.filter(function(z){return z!==x});commit()}},'消す'))})]
+      :h('p',{class:'note'},'まだありません。'));
     var nk=h('input',{class:'w2',placeholder:'ふりがな'}),nn=h('input',{class:'w2',placeholder:'利用者名'}),nc=h('input',{class:'w1',placeholder:'カードID'}),ns=sel([['F','女性'],['M','男性']],'F',function(){});
     return[h('p',{class:'note'},'歩行補助（車椅子・歩行器）を選ぶと、サイネージの名前の横にマークが出ます。禁忌メモは名前の下に赤で出ます。禁忌の活動にした活動は「まだ」に出なくなります。標準メニューは、その方が通常行う活動です。サイネージの「これから」（未実施）の判定に使います（試作では全曜日共通）。'),
-      h('div',{class:'scroll'},h('table',{class:'tbl'},h('thead',{},h('tr',{},['氏名','ふりがな','性別','カードID','歩行補助','禁忌メモ','禁忌の活動','標準メニュー',''].map(function(t){return h('th',{},t)}))),h('tbody',{},rows))),
+      asg,h('div',{class:'scroll'},h('table',{class:'tbl'},h('thead',{},h('tr',{},['氏名','ふりがな','性別','カードID','歩行補助','禁忌メモ','禁忌の活動','標準メニュー',''].map(function(t){return h('th',{},t)}))),h('tbody',{},rows))),
       h('div',{class:'row'},nn,nk,ns,nc,h('button',{class:'btn pri small',onclick:function(){if(!nn.value.trim())return;S.users.push({id:'u'+uid(),name:nn.value.trim(),kana:nk.value.trim(),sex:ns.value,card:nc.value.trim()||('09'+pad(S.users.length+1)),menu:['a0'],aid:'',ci:'',ban:[]});commit();toastOK(nn.value.trim()+' さんを追加しました')}},'利用者を追加'))]}
   function tActs(){
     var ar=S.acts.map(function(a){var ic=h('input',{class:'w1',value:a.icon}),nm=h('input',{class:'w2',value:a.name}),md=sel([['device','据え置き（装置）'],['staff','スタッフ記録']],a.mode,function(){});
@@ -2097,6 +2141,7 @@ function render(){
   var kids=[nav];
   if(r==='demo'||r==='')kids.push(h('div',{class:'hero'},h('div',{class:'hero-a',html:ART.scene(1200,150,{sunX:.5,palms:[[.66,.95,.15,11],[.78,.62,.1,12],[.95,.9,-.15,13]]})}),h('div',{class:'hero-t'},h('span',{html:ART.logo(70),style:'display:inline-flex;background:#fff;border-radius:14px;padding:6px 12px'}),h('div',{},h('div',{class:'hero-h'},'活動ボード'),h('div',{class:'hero-s'},'旅行に行けるカラダをつくる！')))));
   if(r==='reader'){kids.push(Reader())}
+  else if(r==='live'){kids.push(LiveReader())}
   else if(r==='check'){var c=Check();kids.push(c,fsBtn(c),h('p',{class:'note'},'読取装置の画面で「確認用」の装置をタップすると、ここに表示されます（同じブラウザの別タブでも連動します）。'))}
   else if(r.indexOf('signage')===0){var m=/^signage-([ab])(-n|-ad|-grid)?$/.exec(r),sg=Signage(m?{part:m[1],real:true,force:m[2]==='-n'?'names':m[2]==='-ad'?'ad':m[2]==='-grid'?'grid':null}:{part:'both',bezel:true});
     if(m){document.body.classList.add('kiosk');kids=[h('div',{class:'kiosk-wrap'},sg)]}else kids.push(sg,fsBtn(sg),h('p',{class:'note'},'実機では、左のモニターで #signage-a、右のモニターで #signage-b を開きます（ここでは2面を並べて表示し、中央の黒い線がモニターの枠です）。'));}
@@ -2187,7 +2232,7 @@ render();clkBuild();
 <script>
 /* 活動ボード バージョン表示と自動更新（サイネージ用） */
 (function(){
-var VERSION="0.3.5";
+var VERSION="0.4.0";
 var el=document.getElementById('ab-ver');if(el)el.textContent='v'+VERSION;
 window.AB_VERSION=VERSION;
 })();
