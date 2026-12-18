@@ -1817,7 +1817,7 @@ function Signage(opt){
     
     if(!sy.fs||!sy.u)return;var o={},m={};o[key]=ms;m[vk]=o;try{sy.fs.collection('board').doc('evdur').set({d:m},{merge:true}).catch(function(){})}catch(e){}}
   function evDurWatch(){if(!EVDUR.w){EVDUR.w=1;
-    try{fetch('event/voice/durations.json?v='+VERSION).then(function(r){return r.ok?r.json():null}).then(function(j){if(j&&typeof j==='object'){EVDUR.d=EVDUR.d||{};EVDUR.d.mp3=j;EVDUR.st=1;evCalc()}}).catch(function(){})}catch(e){}
+    try{fetch('event/voice/durations.json?t='+Math.floor(Date.now()/600000)).then(function(r){return r.ok?r.json():null}).then(function(j){if(j&&typeof j==='object'){EVDUR.d=EVDUR.d||{};EVDUR.d.mp3=j;EVDUR.st=1;evCalc()}}).catch(function(){})}catch(e){}
     try{speechSynthesis.addEventListener('voiceschanged',evCalc)}catch(e){}}
     if(sy.fs&&sy.u&&!EVDUR.fr){EVDUR.fr=1;try{sy.fs.collection('board').doc('evdur').get().then(function(sn){var x=sn.exists?sn.data():null,m=EVDUR.d&&EVDUR.d.mp3;EVDUR.d=(x&&x.d)||{};if(m)EVDUR.d.mp3=m;evCalc()}).catch(function(){})}catch(e){}}}
   function evSpeak(p,rec){
