@@ -712,6 +712,28 @@ table.tbl{border-collapse:collapse;font-size:14px;min-width:100%}
 .ev-cue .t{position:relative;white-space:nowrap;font-weight:900;letter-spacing:.02em;line-height:1.2}
 .ev-cue .dim{color:rgba(255,255,255,.34)}
 .ev-cue .hi{position:absolute;left:0;top:0;color:#fff;clip-path:inset(0 100% 0 0);animation:evWipe linear both}
+
+.ev-bg{position:absolute;top:0;width:1920px;height:1080px}
+.ev-x{position:absolute;font-weight:900;line-height:1.12}
+.ev-x .mk{background:linear-gradient(transparent 72%,#ffd200 72%);padding:0 10px}
+.ev-pill{display:flex;align-items:center;justify-content:center;border-radius:999px;color:#fff;font-weight:900;font-size:62px;letter-spacing:.06em;white-space:nowrap}
+.ev-t{position:absolute;border-radius:30px;overflow:hidden;box-shadow:0 18px 50px rgba(16,33,58,.3);background:#fff}
+.ev-t i{position:absolute;inset:0;background:center/cover no-repeat;animation:evKB linear both}
+.ev-t .cap{position:absolute;left:0;right:0;bottom:0;padding:44px 28px 20px;font-size:52px;font-weight:900;color:#fff;background:linear-gradient(transparent,rgba(10,23,48,.82));line-height:1.2}
+.ev-svc{position:absolute;border-radius:36px;color:#fff;padding:44px 48px;display:flex;flex-direction:column;justify-content:center;gap:14px;box-shadow:0 18px 50px rgba(16,33,58,.25)}
+.ev-svc .sv1{font-size:62px;font-weight:900;line-height:1.15}.ev-svc .sv2{font-size:50px;font-weight:900;line-height:1.2;background:rgba(255,255,255,.22);border-radius:18px;padding:10px 20px}.ev-svc .sv3{font-size:44px;font-weight:700;line-height:1.25}
+.ev-ask{position:absolute;border-radius:36px;background:#fff;box-shadow:0 18px 50px rgba(16,33,58,.2);display:flex;flex-direction:column;align-items:center;padding:30px 36px;gap:10px;text-align:center}
+.ev-ask .ak0{width:100%;height:330px;background:center/contain no-repeat}
+.ev-ask .ak1{font-size:84px;font-weight:900;color:#ff7f00;line-height:1.2}.ev-ask .ak2{font-size:46px;font-weight:700;color:#10213a;line-height:1.35}
+.ev-arr2{position:absolute;font-size:260px;line-height:260px;color:#fff;text-align:center;animation:evUp .7s both,evNudge 1.2s ease-in-out infinite}
+.ev-subhost{top:870px;height:210px;background:linear-gradient(180deg,rgba(10,23,48,0) 0%,rgba(10,23,48,.9) 42%,#0a1730 100%)}
+.ev-prog{top:auto;bottom:0;height:10px}
+.ev-cue{top:40px;height:170px}
+.ev-t.c i{inset:24px 24px 140px;animation:none}
+.ev-t.c .cap{background:#10213a;padding:22px 28px;text-align:center;font-size:60px}
+.ev-pill{position:absolute}
+.ev-svc .sv2{font-size:40px;padding:8px 16px}
+.ev-svc .sv1{font-size:56px}
 </style>
 <script src="firebase-config.js"></script>
 <div id="app" class="wrap"></div>
@@ -1427,45 +1449,49 @@ function SgFlow(){
     box.replaceChildren(h('div',{class:'sgflow-h'},'この後の場面の流れ（1周ごとにランダムに並び替え・1周 約'+Math.round(p.tot/1000)+'秒）'),
       h('div',{},p.order.map(function(x,j){return h('span',{class:'sgchip'+(j===i?' on':'')+(x.k==='P'?' pv':'')},(j+1)+'. '+SGNAMES[x.k]+'（'+Math.round(x.d/1000)+'秒）')})))}
   every(up,1000);up();return box}
-/* ---------- イベント表示（一般内覧会の案内映像） ---------- */
+/* ---------- イベント表示（一般内覧会の案内映像・約1分） ---------- */
+var EVC=['#ff7f00','#ffd200','#47a0fb'];
 var EVS=[
- {n:'ようこそ',img:null,head:'ようこそ',ag:['私たちについて','都町とは？','デイサービスとは？','旅行に行けるカラダ','ジュニアケア','イベント','見学のお願い'],
-  cues:['ようこそ、TIDA MACHI BASE 都町 特別内覧会へ。','本日は、足をお運びいただき、ありがとうございます。','ご見学の前に、私たちの施設を、ご案内します。']},
- {n:'私たちについて',img:'event/s02.jpg',head:'私たちについて',
-  pts:[['創業18年目','2008年10月に創業'],['職員 約260名','令和8年12月1日現在'],['20拠点','千葉県内で、介護・福祉・子育ての事業を運営']],
-  cues:['私たちは、千葉県内で、介護・福祉・子育ての事業を運営しています。','2008年10月の創業から、今年で18年目。','職員は約260名、拠点は20か所になりました。','リハビリ・デイサービス、保育園、訪問看護、カフェ・レストランまで、幅広く展開しています。','音健アワード2026 優秀賞など、受賞や掲載もいただいています。']},
- {n:'都町とは？',img:'event/s03.jpg',head:'TIDA MACHI BASE 都町とは？',
-  pts:[['令和8年12月 NEW OPEN','千葉市中央区都町5-8-10'],['福祉のサービスがひとつに','高齢の方からお子さんまで']],
-  cues:['ここ TIDA MACHI BASE 都町は、令和8年12月にオープンしました。','高齢の方からお子さんまで、福祉のサービスが、ひとつになった施設です。','介護保険を使った日帰りリハビリ、「リハビリスタジオ てぃーだ都町」。','医療的ケアが必要な0〜18歳の方の、「てぃだまち ジュニアケア 都町教室」。','ご自宅に伺う訪問看護と、介護の相談窓口になる居宅介護支援事業所もあります。']},
- {n:'デイサービス',img:'event/s04.jpg',head:'デイサービスってなに？',
-  pts:[['日帰り・送迎つき','介護保険が使えます'],['運動・リハビリ／お風呂','体を動かして元気に。個浴・シャワー浴でさっぱり'],['食事・活動・交流','みんなで昼食（食事代込）／カラオケ・麻雀・料理教室など']],
-  cues:['デイサービスは、介護が必要な方が利用するリハビリ施設です。','日帰りで、送迎つき。介護保険が使えます。','体を動かす運動・リハビリに、さっぱりするお風呂。','みんなで食べる昼食は、食事代込みです。','カラオケや麻雀、料理教室など、活動や交流も楽しめます。']},
- {n:'旅行企画',img:'event/s05.jpg',head:'旅行に行けるカラダをつくる！',
-  pts:[['旅行介助士が同行','日帰りから宿泊まで。ご家族もOK（有料）'],['年2回（春と秋）','旅行企画があります'],['年間300名','法人5拠点で旅行に参加']],
-  cues:['私たちが大切にしているのは、「旅行に行けるカラダをつくる！」ことです。','専門職と最新の機器で、あなたの「やりたい」を応援します。','年2回、春と秋に旅行企画があり、法人5拠点で、年間300名が参加しています。','リョコサポが運営する資格、「旅行介助士」が同行します。','ご家族も、ご参加いただけます。（有料）']},
- {n:'ジュニアケア',img:'event/s06.jpg',head:'てぃだまちジュニアケア',
-  pts:[['重症心身障害児デイサービス','都町教室'],['医療的ケアがあっても','安心して、その子らしく過ごせる場所']],
-  cues:['ここからは、重症心身障害児のデイサービス、','「てぃだまちジュニアケア 都町教室」のご紹介です。','医療的ケアがあっても、安心して、その子らしく過ごせる場所です。']},
- {n:'対象・定員',img:'event/s07.jpg',head:'ジュニアケア都町教室とは？',
-  pts:[['0〜18歳','医療的ケアが必要なお子さま'],['定員 5名（1日あたり）','児童発達支援＋放課後等デイサービス'],['平日 10:00〜17:00','学校休業日 10:00〜16:00']],
-  cues:['対象は、医療的ケアが必要な、0歳から18歳のお子さまです。','児童発達支援と、放課後等デイサービスを行っています。','定員は1日5名。','開所は、平日10時から17時、学校休業日は10時から16時です。']},
- {n:'支援内容',img:'event/s08.jpg',head:'どんな支援をするの？',
-  pts:[['運動・リハビリ','体の緊張をゆるめ、動きやすい体づくり'],['口腔ケア','食べる・飲み込む・呼吸のしやすさをサポート'],['シャワー浴','清潔を保ち、お湯の心地よさを']],
-  cues:['運動・リハビリで、体の緊張をゆるめ、動きやすい体づくりを。','口腔ケアで、食べる、飲み込む、呼吸のしやすさをサポート。','シャワー浴で、清潔を保ち、お湯の心地よさを感じていただきます。','一日は、健康確認、活動・あそび、食事・休息、シャワー浴を経て、帰宅です。']},
- {n:'専門職チーム',img:'event/s09.jpg',head:'専門職チームで、安心・安全に',
-  pts:[['5つの専門職','児童発達支援管理責任者・OT・看護師・保育士・児童指導員'],['ご質問はお気軽に','詳しく聞きたい方は、スタッフまで']],
-  cues:['児童発達支援管理責任者、作業療法士、看護師、保育士、児童指導員。','それぞれの専門性を活かし、お子さま一人ひとりを、チームで支えます。','詳しく聞きたい方は、スタッフにご質問ください。']},
- {n:'イベント',img:'event/s10.jpg',head:'イベントのご案内',
-  pts:[['サイコロ野菜　ポップコーン','内覧会当日のお楽しみ'],['輪投げ　介護相談コーナー','どなたでもお気軽にどうぞ']],
-  cues:['本日は、各種イベントもご用意しています。','サイコロ野菜、ポップコーン、輪投げ、そして、介護相談コーナーです。','ぜひ、お楽しみください。']},
- {n:'見学のお願い',img:'event/s11.jpg',head:'ご見学時のお願い',
-  pts:[['① 写真撮影OK','スタッフや他の来場者の顔が映らないよう、ご配慮ください'],['② 順路に沿って','ご見学ください']],
-  cues:['ご見学の際に、2つのお願いがあります。','1つ目。写真撮影はできますが、スタッフや他の来場者の顔が映らないよう、ご配慮ください。','2つ目。順路に沿って、ご見学ください。']},
- {n:'順路',img:'event/s12.jpg',head:'順路',arrow:1,
-  pts:[['まずは','マシンエリアへ　お進みください']],
-  cues:['それでは、順路にそって、まずは、マシンエリアへお進みください。','皆さま、どうぞ、お楽しみください。']}
+ {cues:['ようこそ、TIDA MACHI BASE 都町 特別内覧会へ。'],
+  L:function(c){return[c.ph('event/ext.jpg',0,0,1920,1080,0,null,'',''),c.sh('linear-gradient(90deg,rgba(10,23,48,.7),rgba(10,23,48,.1))'),
+    c.tx(80,420,1700,'ようこそ',250,'#fff',300,'text-shadow:0 8px 40px rgba(0,0,0,.5)'),c.tx(80,700,1700,'特別内覧会へ',120,'#ffd200',700,'text-shadow:0 6px 30px rgba(0,0,0,.5)')]},
+  R:function(c){return[c.bg('linear-gradient(160deg,#10213a,#2b74c8)'),c.lg(110,110,190,200),c.tx(110,360,1700,'TIDA MACHI BASE',128,'#fff',500),c.tx(110,500,1700,'都町',250,'#ffd200',800),
+    c.bx(110,780,800,104,'ev-pill','background:#ff7f00;',c.t('令和8年12月 NEW OPEN'),1200),c.tx(960,805,900,'千葉市中央区都町5-8-10',48,'rgba(255,255,255,.85)',1400)]}},
+ {cues:['創業18年目。職員は約260名、20拠点で、','介護・福祉・子育ての事業を運営しています。'],
+  L:function(c){var o=[c.bg('linear-gradient(120deg,#d9eefb,#fff3df)'),c.tx(90,50,1740,'私たちについて',104,'#10213a',100,'',1),
+      c.cd(90,230,1740,200,'創業18年目','2008年10月に創業',EVC[0],300),c.cd(90,455,1740,200,'職員 約260名','令和8年12月1日現在',EVC[1],700),c.cd(90,680,1740,200,'20拠点','千葉県内で、介護・福祉・子育ての事業',EVC[2],1100)];return o},
+  R:function(c){var T=[['リハビリ・デイサービス 6箇所','event/b_day.jpg'],['保育園 3箇所',''],['児童発達支援事業','event/b_kid.jpg'],['訪問看護ステーション','event/b_nurse.jpg'],['居宅介護支援事業','event/b_care.jpg'],['カフェ・レストラン','event/b_cafe.jpg']],o=[c.bg('linear-gradient(120deg,#fff3df,#d9eefb)')];
+    T.forEach(function(t,i){var x=50+(i%2)*900,y=40+Math.floor(i/2)*282;o.push(c.ph(t[1],x,y,860,262,200+i*260,t[0],'',t[1]?'':'#2bb39a'))});return o}},
+ {cues:['高齢の方からお子さんまで、','福祉のサービスがひとつになった施設です。'],
+  L:function(c){var T=[['デイサービス','リハビリスタジオ てぃーだ都町','介護保険を使った日帰りリハビリ','#2b9fd0'],['重症心身障害児デイ','てぃだまち ジュニアケア都町教室','医療的ケアが必要な0〜18歳の方','#f06a6a'],['訪問看護ステーション','ご自宅に看護師が伺います','住み慣れた家で安心','#2bb39a'],['居宅介護支援事業所','ケアマネジャーが介護の相談窓口に','サービス利用のご相談','#ff9a2e']],o=[c.bg('#eaf5fc')];
+    T.forEach(function(t,i){o.push(c.bx(40+(i%2)*930,50+Math.floor(i/2)*470,890,440,'ev-svc','background:'+t[3]+';',[c.t(t[0],'sv1'),c.t(t[1],'sv2'),c.t(t[2],'sv3')],200+i*300))});return o},
+  R:function(c){return[c.bg('linear-gradient(160deg,#10213a,#2b74c8)'),c.im('event/logo_w.png',110,90,640,224,100),c.tx(110,360,1700,'福祉のサービスが',118,'#fff',500),c.tx(110,500,1700,'ひとつになった施設',118,'#ffd200',800),
+    c.bx(110,700,900,100,'ev-pill','background:#ff7f00;',c.t('令和8年12月 NEW OPEN'),1200)]}},
+ {cues:['日帰りで、送迎つき。介護保険が使えます。','運動・お風呂・昼食・交流で、元気な体づくりを。'],
+  L:function(c){var o=[c.bg('linear-gradient(120deg,#d9eefb,#eaf8f3)'),c.tx(80,40,1760,'デイサービスってなに？',100,'#10213a',100,'',1)];
+    ['日帰り','送迎つき','介護保険'].forEach(function(t,i){o.push(c.bx(80+i*310,190,290,92,'ev-pill','background:'+['#2b9fd0','#f06a6a','#2bb39a'][i]+';font-size:52px;',c.t(t),300+i*200))});
+    o.push(c.tx(1000,200,860,'介護が必要な方が利用するリハビリ施設です',40,'#2b74c8',900,'font-weight:700'));
+    o.push(c.ph('event/a_run.png',60,320,880,560,1000,'運動・リハビリ','c','#fff'),c.ph('event/a_bath.png',980,320,880,560,1300,'お風呂','c','#fff'));return o},
+  R:function(c){return[c.bg('linear-gradient(120deg,#eaf8f3,#fff3df)'),c.ph('event/a_meal.jpg',60,60,880,820,500,'食事（食事代込）','',''),c.ph('event/a_talk.png',980,60,880,820,800,'活動・交流 カラオケ・麻雀・料理教室','c','#fff')]}},
+ {cues:['「旅行に行けるカラダをつくる！」','旅行介助士が同行し、年間300名が参加しています。'],
+  L:function(c){var o=[c.bg('#10213a')];['t1','t2','t3','t4'].forEach(function(k,i){o.push(c.ph('event/'+k+'.jpg',20+(i%2)*950,20+Math.floor(i/2)*520,930,500,150+i*250,null,'',''))});
+    o.push(c.tx(40,905,900,'※写真は過去の旅行のようすです',30,'rgba(255,255,255,.75)',1400));return o},
+  R:function(c){var o=[c.bg('linear-gradient(160deg,#10213a,#2b74c8)'),c.tx(100,70,1720,'旅行に行ける',140,'#fff',200),c.tx(100,230,1720,'カラダをつくる！',140,'#ffd200',500)];
+    [['旅行介助士が同行','日帰りから宿泊まで・ご家族もOK（有料）'],['年2回（春と秋）','旅行企画があります'],['年間300名','法人5拠点で旅行に参加']].forEach(function(q,i){o.push(c.cd(100,440+i*150,1720,136,q[0],q[1],EVC[i],900+i*400,1))});return o}},
+ {cues:['医療的ケアが必要な0〜18歳のお子さまの、','デイサービスもあります。'],
+  L:function(c){return[c.bg('#cfe6f7'),c.ph('event/s06.jpg',0,0,1920,1080,0,null,'c','#cfe6f7')]},
+  R:function(c){var o=[c.bg('linear-gradient(160deg,#fff3df,#ffe1e1)'),c.tx(100,60,1720,'てぃだまち',100,'#f06a6a',100,'',1),c.tx(100,180,1720,'ジュニアケア都町教室',100,'#10213a',250,'',1)];
+    [['0〜18歳','医療的ケアが必要なお子さま'],['定員 5名','児童発達支援＋放課後等デイサービス'],['平日 10:00〜17:00','学校休業日 10:00〜16:00']].forEach(function(q,i){o.push(c.cd(100,380+i*170,1720,150,q[0],q[1],EVC[i],700+i*400,1))});return o}},
+ {cues:['サイコロ野菜、ポップコーン、輪投げ、','介護相談コーナーをご用意しました。'],
+  L:function(c){return[c.bg('linear-gradient(120deg,#fff3df,#ffe9b8)'),c.tx(90,40,1740,'本日のイベント',104,'#10213a',100,'',1),c.ph('event/e_veg.png',60,200,880,680,300,'サイコロ野菜','c','#fff'),c.ph('event/e_pop.png',980,200,880,680,600,'ポップコーン','c','#fff')]},
+  R:function(c){return[c.bg('linear-gradient(120deg,#ffe9b8,#d9eefb)'),c.ph('event/e_ring.png',60,200,880,680,900,'輪投げ','c','#fff'),c.ph('event/e_talk.png',980,200,880,680,1200,'介護相談コーナー','c','#fff')]}},
+ {cues:['写真撮影は、顔が映らないようご配慮ください。','まずは、皆さまの後方のエリアからお楽しみください。'],
+  L:function(c){return[c.bg('#eaf5fc'),c.tx(90,40,1740,'ご見学のお願い',100,'#10213a',100,'',1),
+    c.bx(60,190,880,690,'ev-ask','',[c.im2('event/n_cam.png'),c.t('写真撮影OK','ak1'),c.t('スタッフや他の来場者の顔が映らないようご配慮ください','ak2')],300),
+    c.bx(980,190,880,690,'ev-ask','',[c.im2('event/n_route.png'),c.t('順路に沿って','ak1'),c.t('ご見学ください','ak2')],700)]},
+  R:function(c){return[c.bg('linear-gradient(135deg,#ff7f00,#ffb21a)'),c.ph('event/area.jpg',60,40,1800,520,200,null,'',''),c.tx(100,585,1720,'まずは、皆さまの後方のエリアから',104,'#fff',700,'text-shadow:0 6px 24px rgba(120,50,0,.35)'),c.tx(100,712,1720,'お楽しみください',150,'#10213a',1100)]}}
 ];
-EVS.forEach(function(s){s.cm=s.cues.map(function(t){return Math.max(3600,Math.round(Array.from(t).length*205+1300))});s.cm[s.cm.length-1]+=900;s.d=s.cm.reduce(function(a,b){return a+b},0)});
+EVS.forEach(function(s){s.cm=s.cues.map(function(t){return Math.max(2600,Math.round(Array.from(t).length*135+900))});s.cm[s.cm.length-1]+=500;s.d=s.cm.reduce(function(a,b){return a+b},0)});
 var EVTOT=EVS.reduce(function(a,s){return a+s.d},0);
 function evActive(){var e=S.set.event;if(!e)return false;var n=new Date(Date.now());if(S.set.eventDate!==dk(n.getTime()))return false;var en=S.set.eventEnd;if(en&&n.getHours()*60+n.getMinutes()>=toMin(en))return false;return true}
 function evPos(){var tot=Date.now()%EVTOT,t=tot,i=0;while(i<EVS.length-1&&t>=EVS[i].d){t-=EVS[i].d;i++}
@@ -1716,28 +1742,28 @@ function Signage(opt){
     root.classList.add('tkon');if(F.tk.parentNode!==root)root.appendChild(F.tk)}
   function clearBars(){root.classList.remove('tkon');root.classList.remove('nbon');[F.tk,F.nb].forEach(function(e){if(e&&e.parentNode)e.parentNode.removeChild(e)});F.tk=null;F.nb=null;F.tkKey='';F.nbKey=''}
   /* --- イベント表示 --- */
-  var EVC=['#ff7f00','#ffd200','#47a0fb'];
   function evPane(side,p,G){
     var s=EVS[p.si],el=p.el,W=3840+G,X0=side==='R'?1920+G:0,off=side==='R'?-(1920+G):0;
-    function dl(ms){return'animation-delay:'+Math.round(ms-el)+'ms;'}
+    function dl(ms){return'animation-delay:'+Math.round((ms||0)-el)+'ms;'}
+    var c={
+      bg:function(b){return h('div',{class:'ev-bg',style:'left:'+X0+'px;background:'+b})},
+      sh:function(b){return h('div',{class:'ev-bg',style:'left:'+X0+'px;background:'+b})},
+      bx:function(x,y,w,hh,cls,st,kids,d){return h('div',{class:cls+' ev-up',style:'left:'+(X0+x)+'px;top:'+y+'px;width:'+w+'px;height:'+hh+'px;'+(st||'')+dl(d)},kids)},
+      t:function(txt,cls){return h('div',{class:cls||''},txt)},
+      tx:function(x,y,w,txt,fs,col,d,st,tp){return h('div',{class:'ev-x ev-up',style:'left:'+(X0+x)+'px;top:'+y+'px;width:'+w+'px;font-size:'+fs+'px;color:'+col+';'+(st||'')+dl(d)},tp?h('span',{class:'mk'},txt):txt)},
+      lg:function(x,y,sz,d){return h('div',{class:'ev-up',style:'position:absolute;left:'+(X0+x)+'px;top:'+y+'px;'+dl(d),html:ART.logo(sz)})},
+      im:function(src,x,y,w,hh,d){return h('div',{class:'ev-up',style:'position:absolute;left:'+(X0+x)+'px;top:'+y+'px;width:'+w+'px;height:'+hh+'px;background:url('+src+') center/contain no-repeat;'+dl(d)})},
+      im2:function(src){return h('div',{class:'ak0',style:'background-image:url('+src+')'})},
+      cd:function(x,y,w,hh,a,b,col,d,fs){return h('div',{class:'ev-card ev-up',style:'left:'+(X0+x)+'px;top:'+y+'px;width:'+w+'px;height:'+hh+'px;--cc:'+col+';'+dl(d)},h('div',{class:'bg',style:'font-size:'+Math.round(hh*(fs?.5:.44))+'px'},a),h('div',{class:'lb',style:'font-size:'+Math.max(38,Math.round(hh*(fs?.25:.2)))+'px'},b))},
+      ph:function(src,x,y,w,hh,d,cap,mode,bgc){
+        var inner=src?h('i',{style:'background-image:url('+src+');'+(mode==='c'?'background-size:contain;':'')+(mode==='c'?'':'animation-duration:'+s.d+'ms;'+dl(0))}):null;
+        return h('div',{class:'ev-t'+(mode==='c'?' c':'')+' ev-up',style:'left:'+(X0+x)+'px;top:'+y+'px;width:'+w+'px;height:'+hh+'px;'+(bgc?'background:'+bgc+';':'')+dl(d)},inner,cap?h('div',{class:'cap'},cap):null)}};
     var w=h('div',{class:'evw',style:'left:'+off+'px;width:'+W+'px'});
-    if(side==='L'){
-      if(s.img)w.append(h('div',{class:'ev-slide ev-pop',style:dl(0)},h('i',{style:'background-image:url('+s.img+');animation-duration:'+s.d+'ms;'+dl(0)})));
-      else w.append(h('div',{class:'ev-slide ev-hero ev-pop',style:dl(0)},h('div',{class:'ev-hbg',html:ART.scene()}),h('div',{class:'ev-hin'},h('div',{html:ART.logo(150)}),h('div',{class:'ev-hw'},'ようこそ'),h('div',{class:'ev-hs'},'特別内覧会'))));
-      w.append(h('div',{class:'ev-steps'},EVS.map(function(x,i){return h('div',{class:'st'+(i===p.si?' on':'')},h('b',{},String(i+1)),x.n)})))}
-    else{
-      w.append(h('div',{class:'ev-tag ev-up',style:'left:'+(X0+80)+'px;'+dl(150)},pad(p.si+1)+' / '+pad(EVS.length)));
-      w.append(h('div',{class:'ev-head ev-up',style:'left:'+(X0+80)+'px;'+dl(300)},h('span',{},s.head)));
-      if(s.ag)w.append(h('div',{class:'ev-ag',style:'left:'+(X0+80)+'px'},s.ag.map(function(a,i){return h('span',{class:'ev-chip ev-up',style:dl(700+i*160)},a)})));
-      if(s.pts){var n=s.pts.length,ch=Math.min(n===1?380:n===2?290:210,Math.floor((590-(n-1)*24)/n)),fs=ch>=300?132:ch>=240?112:ch>=190?88:ch>=160?78:68;
-        s.pts.forEach(function(q,i){
-          w.append(h('div',{class:'ev-card ev-up',style:'left:'+(X0+80)+'px;top:'+(290+i*(ch+24))+'px;height:'+ch+'px;--cc:'+EVC[i%3]+';'+dl(800+i*450)},
-            h('div',{class:'bg',style:'font-size:'+fs+'px'},q[0]),h('div',{class:'lb'},q[1]),s.arrow?h('div',{class:'ev-arrow'},'➡'):null))})}}
-    var host=h('div',{class:'ev-subhost',style:'width:'+W+'px'},h('div',{class:'ev-prog',style:'animation-duration:'+EVTOT+'ms;animation-delay:-'+Math.round(p.tot)+'ms'}));
-    w.append(host);
+    (side==='L'?s.L(c):s.R(c)).forEach(function(e){if(e)w.append(e)});
+    w.append(h('div',{class:'ev-subhost',style:'width:'+W+'px'},h('div',{class:'ev-prog',style:'animation-duration:'+EVTOT+'ms;animation-delay:-'+Math.round(p.tot)+'ms'})));
     return h('div',{class:'sg-pane evp'},w)}
   function evCue(host,p,G){
-    var s=EVS[p.si],t=s.cues[p.ci],W=3840+G,len=Array.from(t).length,fs=Math.max(54,Math.min(80,Math.floor(3300/len))),cm=s.cm[p.ci],wd=Math.round(Math.min(cm*.62,len*150));
+    var s=EVS[p.si],t=s.cues[p.ci],W=3840+G,len=Array.from(t).length,fs=Math.max(60,Math.min(96,Math.floor(3300/len))),cm=s.cm[p.ci],wd=Math.round(Math.min(cm*.62,len*150));
     var old=host.querySelector('.ev-cue');if(old)old.remove();
     host.append(h('div',{class:'ev-cue',style:'width:'+W+'px;animation-delay:-'+Math.round(p.cel)+'ms'},
       h('div',{class:'t',style:'font-size:'+fs+'px'},h('span',{class:'dim'},t),h('span',{class:'hi',style:'animation-duration:'+wd+'ms;animation-delay:'+(250-Math.round(p.cel))+'ms'},t))))}
@@ -2026,7 +2052,7 @@ function Staff(){
     var tf=h('input',{type:'time',value:S.set.nameFrom||'08:30'}),tt=h('input',{type:'time',value:S.set.nameTo||'17:30'});
     var evOn=evActive(),ee=h('input',{type:'time',value:S.set.eventEnd||'',onchange:function(e){S.set.eventEnd=e.target.value||'';commit()}});
     var evBox=[h('h3',{},'イベント表示（内覧会・来場者向けの案内映像）'),
-      h('p',{class:'note'},'ONにすると、サイネージの2面が、案内映像（スライド＋流れる字幕・約'+Math.round(EVTOT/60000)+'分のくり返し）に切り替わります。通常の活動状況の表示は止まり、「通常表示」を押すとすぐに元へ戻ります。ONにした日の終わりに、自動で通常表示へ戻ります（戻し忘れ防止）。'),
+      h('p',{class:'note'},'ONにすると、サイネージの2面が、案内映像（左右の画面いっぱいに写真と文字＋流れる字幕・約'+Math.round(EVTOT/1000)+'秒のくり返し）に切り替わります。通常の活動状況の表示は止まり、「通常表示」を押すとすぐに元へ戻ります。ONにした日の終わりに、自動で通常表示へ戻ります（戻し忘れ防止）。'),
       h('div',{class:'row'},h('button',{class:'btn small'+(evOn?'':' pri'),onclick:function(){S.set.event=false;commit()}},'通常表示'),
         h('button',{class:'btn small'+(evOn?' pri':''),onclick:function(){S.set.event=true;S.set.eventDate=dk(Date.now());commit()}},'イベント表示（内覧会）'),
         h('span',{class:'note'},evOn?'いまは「イベント表示」中です':'いまは「通常表示」です')),
@@ -2365,7 +2391,7 @@ render();clkBuild();
 <script>
 /* 活動ボード バージョン表示と自動更新（サイネージ用） */
 (function(){
-var VERSION="0.5.0";
+var VERSION="0.5.1";
 var el=document.getElementById('ab-ver');if(el)el.textContent='v'+VERSION;
 window.AB_VERSION=VERSION;
 })();
