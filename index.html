@@ -734,6 +734,7 @@ table.tbl{border-collapse:collapse;font-size:14px;min-width:100%}
 .ev-pill{position:absolute}
 .ev-svc .sv2{font-size:40px;padding:8px 16px}
 .ev-svc .sv1{font-size:56px}
+.ev-svc .sv1{font-size:88px;font-weight:900;line-height:1.15}.ev-svc .sv3{font-size:54px;font-weight:700;line-height:1.25}
 </style>
 <script src="firebase-config.js"></script>
 <div id="app" class="wrap"></div>
@@ -1457,31 +1458,33 @@ var EVS=[
     c.tx(80,420,1700,'ようこそ',250,'#fff',300,'text-shadow:0 8px 40px rgba(0,0,0,.5)'),c.tx(80,700,1700,'特別内覧会へ',120,'#ffd200',700,'text-shadow:0 6px 30px rgba(0,0,0,.5)')]},
   R:function(c){return[c.bg('linear-gradient(160deg,#10213a,#2b74c8)'),c.lg(110,110,190,200),c.tx(110,360,1700,'TIDA MACHI BASE',128,'#fff',500),c.tx(110,500,1700,'都町',250,'#ffd200',800),
     c.bx(110,780,800,104,'ev-pill','background:#ff7f00;',c.t('令和8年12月 NEW OPEN'),1200),c.tx(960,805,900,'千葉市中央区都町5-8-10',48,'rgba(255,255,255,.85)',1400)]}},
- {cues:['創業18年目。職員は約260名、20拠点で、','介護・福祉・子育ての事業を運営しています。'],
+ {cues:['創業18年目、職員は約260名、20拠点。介護・福祉・子育てを運営しています。'],
   L:function(c){var o=[c.bg('linear-gradient(120deg,#d9eefb,#fff3df)'),c.tx(90,50,1740,'私たちについて',104,'#10213a',100,'',1),
       c.cd(90,230,1740,200,'創業18年目','2008年10月に創業',EVC[0],300),c.cd(90,455,1740,200,'職員 約260名','令和8年12月1日現在',EVC[1],700),c.cd(90,680,1740,200,'20拠点','千葉県内で、介護・福祉・子育ての事業',EVC[2],1100)];return o},
   R:function(c){var T=[['リハビリ・デイサービス 6箇所','event/b_day.jpg'],['保育園 3箇所',''],['児童発達支援事業','event/b_kid.jpg'],['訪問看護ステーション','event/b_nurse.jpg'],['居宅介護支援事業','event/b_care.jpg'],['カフェ・レストラン','event/b_cafe.jpg']],o=[c.bg('linear-gradient(120deg,#fff3df,#d9eefb)')];
     T.forEach(function(t,i){var x=50+(i%2)*900,y=40+Math.floor(i/2)*282;o.push(c.ph(t[1],x,y,860,262,200+i*260,t[0],'',t[1]?'':'#2bb39a'))});return o}},
  {cues:['高齢の方からお子さんまで、','福祉のサービスがひとつになった施設です。'],
-  L:function(c){var T=[['デイサービス','リハビリスタジオ てぃーだ都町','介護保険を使った日帰りリハビリ','#2b9fd0'],['重症心身障害児デイ','てぃだまち ジュニアケア都町教室','医療的ケアが必要な0〜18歳の方','#f06a6a'],['訪問看護ステーション','ご自宅に看護師が伺います','住み慣れた家で安心','#2bb39a'],['居宅介護支援事業所','ケアマネジャーが介護の相談窓口に','サービス利用のご相談','#ff9a2e']],o=[c.bg('#eaf5fc')];
-    T.forEach(function(t,i){o.push(c.bx(40+(i%2)*930,50+Math.floor(i/2)*470,890,440,'ev-svc','background:'+t[3]+';',[c.t(t[0],'sv1'),c.t(t[1],'sv2'),c.t(t[2],'sv3')],200+i*300))});return o},
-  R:function(c){return[c.bg('linear-gradient(160deg,#10213a,#2b74c8)'),c.im('event/logo_w.png',110,90,640,224,100),c.tx(110,360,1700,'福祉のサービスが',118,'#fff',500),c.tx(110,500,1700,'ひとつになった施設',118,'#ffd200',800),
-    c.bx(110,700,900,100,'ev-pill','background:#ff7f00;',c.t('令和8年12月 NEW OPEN'),1200)]}},
- {cues:['日帰りで、送迎つき。介護保険が使えます。','運動・お風呂・昼食・交流で、元気な体づくりを。'],
-  L:function(c){var o=[c.bg('linear-gradient(120deg,#d9eefb,#eaf8f3)'),c.tx(80,40,1760,'デイサービスってなに？',100,'#10213a',100,'',1)];
-    ['日帰り','送迎つき','介護保険'].forEach(function(t,i){o.push(c.bx(80+i*310,190,290,92,'ev-pill','background:'+['#2b9fd0','#f06a6a','#2bb39a'][i]+';font-size:52px;',c.t(t),300+i*200))});
-    o.push(c.tx(1000,200,860,'介護が必要な方が利用するリハビリ施設です',40,'#2b74c8',900,'font-weight:700'));
-    o.push(c.ph('event/a_run.png',60,320,880,560,1000,'運動・リハビリ','c','#fff'),c.ph('event/a_bath.png',980,320,880,560,1300,'お風呂','c','#fff'));return o},
-  R:function(c){return[c.bg('linear-gradient(120deg,#eaf8f3,#fff3df)'),c.ph('event/a_meal.jpg',60,60,880,820,500,'食事（食事代込）','',''),c.ph('event/a_talk.png',980,60,880,820,800,'活動・交流 カラオケ・麻雀・料理教室','c','#fff')]}},
+  L:function(c){var T=[['デイサービス','日帰りリハビリ','#2b9fd0'],['ジュニアケア','医療的ケアが必要なお子さま','#f06a6a'],['訪問看護','ご自宅に看護師が伺います','#2bb39a'],['介護の相談窓口','居宅介護支援事業所','#ff9a2e']],o=[c.bg('#eaf5fc')];
+    T.forEach(function(t,i){o.push(c.bx(40+(i%2)*930,50+Math.floor(i/2)*470,890,440,'ev-svc','background:'+t[2]+';',[c.t(t[0],'sv1'),c.t(t[1],'sv3')],200+i*300))});return o},
+  R:function(c){return[c.bg('linear-gradient(160deg,#10213a,#2b74c8)'),c.im('event/logo_w.png',110,70,520,182,100),c.tx(110,300,1700,'福祉のサービスが',150,'#fff',500),c.tx(110,470,1700,'ひとつに！',200,'#ffd200',800),
+    c.bx(110,740,1000,130,'ev-pill','background:#ff7f00;font-size:80px;',c.t('令和8年12月 NEW OPEN'),1200)]}},
+ {cues:['デイサービスとは、介護が必要な方が','通って過ごす、リハビリ施設です。'],
+  L:function(c){var o=[c.bg('linear-gradient(120deg,#d9eefb,#eaf8f3)'),c.tx(80,50,1760,'デイサービスとは？',110,'#10213a',100,'',1)];
+    [['日帰り','ご自宅から通って、その日のうちに帰れます','#2b9fd0'],['送迎つき','ご自宅まで、送り迎えをします','#f06a6a'],['介護保険','介護保険が使えます','#2bb39a']].forEach(function(q,i){o.push(c.cd(80,240+i*215,1720,190,q[0],q[1],q[2],400+i*450))});return o},
+  R:function(c){return[c.bg('linear-gradient(120deg,#eaf8f3,#fff3df)'),c.ph('event/b_day.jpg',70,60,1780,640,300,'リハビリスタジオ てぃーだ都町','',''),c.tx(70,730,1780,'介護が必要な方が利用する',74,'#10213a',900),c.tx(70,815,1780,'リハビリ施設です',74,'#ff7f00',1300)]}},
+ {cues:['運動・お風呂・昼食・交流で、元気な体づくりを。'],
+  L:function(c){return[c.bg('linear-gradient(120deg,#d9eefb,#eaf8f3)'),c.tx(80,40,1760,'こんなことをして過ごします',92,'#10213a',100,'',1),
+    c.ph('event/a_run.png',60,180,860,690,500,'運動・リハビリ','c','#fff'),c.ph('event/a_bath.png',1000,180,860,690,800,'お風呂（個浴・シャワー浴）','c','#fff')]},
+  R:function(c){return[c.bg('linear-gradient(120deg,#eaf8f3,#fff3df)'),c.ph('event/a_meal.jpg',60,180,860,690,500,'みんなで昼食（食事代込）','',''),c.ph('event/a_talk.png',1000,180,860,690,800,'活動・交流（カラオケ・麻雀・料理教室）','c','#fff')]}},
  {cues:['「旅行に行けるカラダをつくる！」','旅行介助士が同行し、年間300名が参加しています。'],
   L:function(c){var o=[c.bg('#10213a')];['t1','t2','t3','t4'].forEach(function(k,i){o.push(c.ph('event/'+k+'.jpg',20+(i%2)*950,20+Math.floor(i/2)*520,930,500,150+i*250,null,'',''))});
     o.push(c.tx(40,905,900,'※写真は過去の旅行のようすです',30,'rgba(255,255,255,.75)',1400));return o},
   R:function(c){var o=[c.bg('linear-gradient(160deg,#10213a,#2b74c8)'),c.tx(100,70,1720,'旅行に行ける',140,'#fff',200),c.tx(100,230,1720,'カラダをつくる！',140,'#ffd200',500)];
-    [['旅行介助士が同行','日帰りから宿泊まで・ご家族もOK（有料）'],['年2回（春と秋）','旅行企画があります'],['年間300名','法人5拠点で旅行に参加']].forEach(function(q,i){o.push(c.cd(100,440+i*150,1720,136,q[0],q[1],EVC[i],900+i*400,1))});return o}},
+    [['旅行介助士が同行','日帰りから宿泊まで・ご家族もOK（有料）'],['年2回（春と秋）','旅行企画があります'],['年間300名','法人5拠点で旅行に参加']].forEach(function(q,i){o.push(c.cd(100,400+i*165,1720,150,q[0],q[1],EVC[i],900+i*400,1))});return o}},
  {cues:['医療的ケアが必要な0〜18歳のお子さまの、','デイサービスもあります。'],
   L:function(c){return[c.bg('#cfe6f7'),c.ph('event/s06.jpg',0,0,1920,1080,0,null,'c','#cfe6f7')]},
   R:function(c){var o=[c.bg('linear-gradient(160deg,#fff3df,#ffe1e1)'),c.tx(100,60,1720,'てぃだまち',100,'#f06a6a',100,'',1),c.tx(100,180,1720,'ジュニアケア都町教室',100,'#10213a',250,'',1)];
-    [['0〜18歳','医療的ケアが必要なお子さま'],['定員 5名','児童発達支援＋放課後等デイサービス'],['平日 10:00〜17:00','学校休業日 10:00〜16:00']].forEach(function(q,i){o.push(c.cd(100,380+i*170,1720,150,q[0],q[1],EVC[i],700+i*400,1))});return o}},
+    [['0〜18歳','医療的ケアが必要なお子さま'],['定員 5名','児童発達支援＋放課後等デイサービス'],['平日 10:00〜17:00','学校休業日 10:00〜16:00']].forEach(function(q,i){o.push(c.cd(100,370+i*170,1720,160,q[0],q[1],EVC[i],700+i*400,1))});return o}},
  {cues:['サイコロ野菜、ポップコーン、輪投げ、','介護相談コーナーをご用意しました。'],
   L:function(c){return[c.bg('linear-gradient(120deg,#fff3df,#ffe9b8)'),c.tx(90,40,1740,'本日のイベント',104,'#10213a',100,'',1),c.ph('event/e_veg.png',60,200,880,680,300,'サイコロ野菜','c','#fff'),c.ph('event/e_pop.png',980,200,880,680,600,'ポップコーン','c','#fff')]},
   R:function(c){return[c.bg('linear-gradient(120deg,#ffe9b8,#d9eefb)'),c.ph('event/e_ring.png',60,200,880,680,900,'輪投げ','c','#fff'),c.ph('event/e_talk.png',980,200,880,680,1200,'介護相談コーナー','c','#fff')]}},
@@ -1754,19 +1757,22 @@ function Signage(opt){
       lg:function(x,y,sz,d){return h('div',{class:'ev-up',style:'position:absolute;left:'+(X0+x)+'px;top:'+y+'px;'+dl(d),html:ART.logo(sz)})},
       im:function(src,x,y,w,hh,d){return h('div',{class:'ev-up',style:'position:absolute;left:'+(X0+x)+'px;top:'+y+'px;width:'+w+'px;height:'+hh+'px;background:url('+src+') center/contain no-repeat;'+dl(d)})},
       im2:function(src){return h('div',{class:'ak0',style:'background-image:url('+src+')'})},
-      cd:function(x,y,w,hh,a,b,col,d,fs){return h('div',{class:'ev-card ev-up',style:'left:'+(X0+x)+'px;top:'+y+'px;width:'+w+'px;height:'+hh+'px;--cc:'+col+';'+dl(d)},h('div',{class:'bg',style:'font-size:'+Math.round(hh*(fs?.5:.44))+'px'},a),h('div',{class:'lb',style:'font-size:'+Math.max(38,Math.round(hh*(fs?.25:.2)))+'px'},b))},
+      cd:function(x,y,w,hh,a,b,col,d,fs){return h('div',{class:'ev-card ev-up',style:'left:'+(X0+x)+'px;top:'+y+'px;width:'+w+'px;height:'+hh+'px;--cc:'+col+';'+dl(d)},h('div',{class:'bg',style:'font-size:'+Math.round(hh*(fs?.46:.46))+'px'},a),h('div',{class:'lb',style:'font-size:'+Math.max(44,Math.round(hh*.22))+'px'},b))},
       ph:function(src,x,y,w,hh,d,cap,mode,bgc){
         var inner=src?h('i',{style:'background-image:url('+src+');'+(mode==='c'?'background-size:contain;':'')+(mode==='c'?'':'animation-duration:'+s.d+'ms;'+dl(0))}):null;
         return h('div',{class:'ev-t'+(mode==='c'?' c':'')+' ev-up',style:'left:'+(X0+x)+'px;top:'+y+'px;width:'+w+'px;height:'+hh+'px;'+(bgc?'background:'+bgc+';':'')+dl(d)},inner,cap?h('div',{class:'cap'},cap):null)}};
     var w=h('div',{class:'evw',style:'left:'+off+'px;width:'+W+'px'});
     (side==='L'?s.L(c):s.R(c)).forEach(function(e){if(e)w.append(e)});
-    w.append(h('div',{class:'ev-subhost',style:'width:'+W+'px'},h('div',{class:'ev-prog',style:'animation-duration:'+EVTOT+'ms;animation-delay:-'+Math.round(p.tot)+'ms'})));
+    var sbh=h('div',{class:'ev-subhost',style:'width:'+W+'px'},h('div',{class:'ev-prog',style:'animation-duration:'+EVTOT+'ms;animation-delay:-'+Math.round(p.tot)+'ms'}));sbh.dataset.side=side;w.append(sbh);
     return h('div',{class:'sg-pane evp'},w)}
+  function evSplit(t){var a=Array.from(t),n=a.length,mid=n/2,best=-1,bd=99,i,d;for(i=1;i<n;i++){if('、。・'.indexOf(a[i-1])>=0){d=Math.abs(i-mid);if(d<bd){bd=d;best=i}}}if(best<0||bd>n*.3)best=Math.round(mid);return[a.slice(0,best).join(''),a.slice(best).join('')]}
   function evCue(host,p,G){
-    var s=EVS[p.si],t=s.cues[p.ci],W=3840+G,len=Array.from(t).length,fs=Math.max(60,Math.min(96,Math.floor(3300/len))),cm=s.cm[p.ci],wd=Math.round(Math.min(cm*.62,len*150));
+    var s=EVS[p.si],t=s.cues[p.ci],sp=evSplit(t),side=host.dataset.side,X0=side==='R'?1920+G:0,part_=side==='R'?1:0,txt=sp[part_],l1=Array.from(sp[0]).length,l2=Array.from(sp[1]).length,
+      fs=Math.max(56,Math.min(104,Math.floor(1760/Math.max(l1,l2)))),cm=s.cm[p.ci],wd=Math.round(Math.min(cm*.62,(l1+l2)*150)),w1=Math.round(wd*l1/(l1+l2)),
+      dur=part_?wd-w1:w1,dly=250+(part_?w1:0)-Math.round(p.cel);
     var old=host.querySelector('.ev-cue');if(old)old.remove();
-    host.append(h('div',{class:'ev-cue',style:'width:'+W+'px;animation-delay:-'+Math.round(p.cel)+'ms'},
-      h('div',{class:'t',style:'font-size:'+fs+'px'},h('span',{class:'dim'},t),h('span',{class:'hi',style:'animation-duration:'+wd+'ms;animation-delay:'+(250-Math.round(p.cel))+'ms'},t))))}
+    host.append(h('div',{class:'ev-cue',style:'left:'+X0+'px;width:1920px;animation-delay:-'+Math.round(p.cel)+'ms'},
+      h('div',{class:'t',style:'font-size:'+fs+'px'},h('span',{class:'dim'},txt),h('span',{class:'hi',style:'animation-duration:'+Math.max(80,dur)+'ms;animation-delay:'+dly+'ms'},txt))))}
   function evShow(){
     F.evOn=true;F.pmOn=false;F.shown=null;F.key=null;F.tbKey=null;F.sk=null;
     if(!F.evPre){F.evPre=1;EVS.forEach(function(s){if(s.img){var im=new Image();im.src=s.img}})}
@@ -2391,7 +2397,7 @@ render();clkBuild();
 <script>
 /* 活動ボード バージョン表示と自動更新（サイネージ用） */
 (function(){
-var VERSION="0.5.1";
+var VERSION="0.5.2";
 var el=document.getElementById('ab-ver');if(el)el.textContent='v'+VERSION;
 window.AB_VERSION=VERSION;
 })();
