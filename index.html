@@ -1488,7 +1488,7 @@ function SgFlow(){
 /* ---------- イベント表示（一般内覧会の案内映像・約1分） ---------- */
 var EVC=['#ff7f00','#ffd200','#47a0fb'];
 var EVS=[
- {cues:["ようこそ、|TIDA MACHI BASE 都町 特別内覧会へ。"],
+ {cues:["TIDA MACHI BASE 都町|特別内覧会へお越しいただき、ありがとうございます。"],
   L:function(c){return c.wph('event/k/pano_a.jpg',0,2600).concat([c.sh('linear-gradient(180deg,rgba(10,23,48,.5),rgba(10,23,48,0) 42%)'),
     c.tx(90,70,1740,'ようこそ',270,'#fff',300,'text-shadow:0 8px 40px rgba(0,0,0,.6)')])},
   R:function(c){return c.wph('event/k/pano_a.jpg',0,2600).concat([c.sh('linear-gradient(180deg,rgba(10,23,48,.5),rgba(10,23,48,0) 42%)'),
@@ -1499,19 +1499,19 @@ var EVS=[
     c.bx(90,300,900,110,'ev-pill','background:#ff7f00;',c.t('令和8年12月 NEW OPEN'),500),
     c.tx(90,450,1100,'千葉市中央区都町5-8-10',60,'#fff',900,'text-shadow:0 4px 20px rgba(0,0,0,.6)')])},
   R:function(c){return c.wph('event/k/pano_b.jpg',1240,2600)}},
- {cues:["私たちは、千葉県内で、|介護・福祉・子育ての事業を運営しています。","創業18年目、職員は約260名。|20の拠点で、地域を支えています。"],
+ {cues:["私たちは、千葉県内で、|介護・福祉・子育ての事業を運営しています。","創業から18年目、職員は約260名、|20の拠点で、地域の皆様を支えています。"],
   L:function(c){return[c.im('event/k/2L.jpg',0,0,1920,1080,0)]},R:function(c){return[c.im('event/k/2R.jpg',0,0,1920,1080,0)]}},
  {cues:["高齢の方からお子さままで。|福祉のサービスが、ひとつになった施設です。","デイサービス、重症心身障害児デイ、|訪問看護、そしてケアプランセンターです。"],
   L:function(c){return[c.im('event/k/3L.jpg',0,0,1920,1080,0)]},R:function(c){return[c.im('event/k/3R.jpg',0,0,1920,1080,0)]}},
  {cues:["デイサービスとは、介護が必要な方が|日帰りで通う、リハビリの施設です。","運動、お風呂、食事、交流。|送迎つきで、介護保険が使えます。"],
   L:function(c){return[c.im('event/k/4L.jpg',0,0,1920,1080,0)]},R:function(c){return[c.im('event/k/4R.jpg',0,0,1920,1080,0)]}},
- {cues:["私たちは、「旅行に行けるカラダをつくる」を|コンセプトに、最新の機器と専門職で、","みなさまの「やりたい」を|応援します。","旅行介助士が同行し、日帰りから宿泊まで。|年間300名が、旅行に参加しています。"],
+ {cues:["私たちは、「旅行に行けるカラダをつくる」を|コンセプトに、","最新の機器と専門職による|リハビリで、","みなさまの「やりたい」を|応援しています。","旅行介助士が同行し、日帰りから宿泊まで。|年間約300名の方が、旅行に参加しています。"],
   L:function(c){return[c.im('event/k/5L.jpg',0,0,1920,1080,0)]},R:function(c){return[c.im('event/k/5R.jpg',0,0,1920,1080,0)]}},
- {cues:["次に、|ジュニアケアのご紹介です。","医療的ケアがあっても安心して、|その子らしく過ごせる場所です。","対象は、0歳から18歳。定員は5名で、|平日10時から17時まで開いています。"],
+ {cues:["次に、|ジュニアケアのご紹介です。","医療的ケアがあっても安心して、|その子らしく過ごせる場所です。","対象は、0歳から18歳の方で、定員は5名です。|平日10時から17時まで、運営しています。"],
   L:function(c){return[c.im('event/k/6L.jpg',0,0,1920,1080,0)]},R:function(c){return[c.im('event/k/6R.jpg',0,0,1920,1080,0)]}},
  {cues:["運動・リハビリ、口腔ケア、シャワー浴。|健康、あそび、生活の力を支えます。","専門職のチームが、|お子さま一人ひとりを支えます。"],
   L:function(c){return[c.im('event/k/7L.jpg',0,0,1920,1080,0)]},R:function(c){return[c.im('event/k/7R.jpg',0,0,1920,1080,0)]}},
- {cues:["イベントのご案内です。|各種イベントも、お楽しみください。","サイコロ野菜、ポップコーン、|輪投げ、介護相談コーナーもあります。"],
+ {cues:["イベントのご案内です。各種イベントも|開催しておりますので、ぜひお楽しみください。","サイコロ野菜、ポップコーン、|輪投げ、介護相談コーナーもあります。"],
   L:function(c){return[c.im('event/k/8L.jpg',0,0,1920,1080,0)]},R:function(c){return[c.im('event/k/8R.jpg',0,0,1920,1080,0)]}},
  {cues:["写真撮影は可能です。|SNS等に投稿の際は、","他の来場者の方の|お顔が映り込まないよう、ご注意ください。","また、順路に沿って、|ご見学ください。"],
   L:function(c){return[c.im('event/k/9L.jpg',0,0,1920,1080,0)]},R:function(c){return[c.im('event/k/9R.jpg',0,0,1920,1080,0)]}},
@@ -1521,8 +1521,8 @@ var EVS=[
 var EVDUR={d:{}},EVTOT=0;
 function evVK(){try{var vs=(window.speechSynthesis&&speechSynthesis.getVoices()||[]).filter(function(v){return/^ja/i.test(v.lang)}),pf=['Nanami','Google 日本語','Haruka','Ayumi','Sayaka','Kyoko','O-Ren'],i,k,v=null;for(i=0;i<pf.length&&!v;i++)for(k=0;k<vs.length;k++)if(vs[k].name.indexOf(pf[i])>=0){v=vs[k];break}v=v||vs[0];return v?v.name.replace(/[^A-Za-z0-9]/g,'')||'x':''}catch(e){return''}}
 function evCalc(){var vk=evVK(),dv=EVDUR.d||{};
-  EVS.forEach(function(s,si){s.cm=s.cues.map(function(t,ci){var key=(si+1)+'-'+(ci+1),mp=(dv.mp3||{})[key],m=mp||(vk&&(dv[vk]||{})[key]),len=Array.from(t.replace('|','')).length;
-      return mp?Math.max(2400,Math.round(mp+900)):m?Math.max(2400,Math.round(m*1.08+900)):Math.max(3000,Math.round(len*170+1000))});
+  EVS.forEach(function(s,si){s.cm=s.cues.map(function(t,ci){var key=(si+1)+'-'+(ci+1),mp=(dv.mp3||{})[key],gp=(dv.mp3||{})[key+'_gap'],m=mp||(vk&&(dv[vk]||{})[key]),len=Array.from(t.replace('|','')).length;
+      return mp?(gp!=null?Math.round(mp+gp):Math.max(2400,Math.round(mp+900))):m?Math.max(2400,Math.round(m*1.08+900)):Math.max(3000,Math.round(len*170+1000))});
     s.cm[s.cm.length-1]+=500;s.d=s.cm.reduce(function(a,b){return a+b},0)});
   EVTOT=EVS.reduce(function(a,s){return a+s.d},0)}
 evCalc();
@@ -2453,7 +2453,7 @@ render();clkBuild();
 <script>
 /* 活動ボード バージョン表示と自動更新（サイネージ用） */
 (function(){
-var VERSION="0.10.0";
+var VERSION="0.11.0";
 var el=document.getElementById('ab-ver');if(el)el.textContent='v'+VERSION;
 window.AB_VERSION=VERSION;
 })();
