@@ -671,6 +671,47 @@ table.tbl{border-collapse:collapse;font-size:14px;min-width:100%}
 .dtc-sl{width:100%}.dtc-ps{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
 .dtc-ps .btn{display:flex;flex-direction:column;align-items:flex-start;gap:0;text-align:left}.dtc-ps small{font-size:11px;opacity:.75}
 .dtc-lb{display:flex;gap:6px;align-items:center;font-size:13px}.dtc-panel .note{margin:0;font-size:12px}
+/* イベント表示 */
+.sg-pane.evp{padding:0;overflow:hidden;background:#e9f5fd}
+.evw{position:absolute;top:0;height:1080px;overflow:hidden;background:linear-gradient(100deg,#d9eefb 0%,#f3f9fe 45%,#fff2dc 100%);font-family:"Noto Sans CJK JP","Noto Sans JP","Hiragino Sans","Yu Gothic",sans-serif;color:#10213a}
+.evw *{box-sizing:border-box}
+.ev-up{animation:evUp .7s cubic-bezier(.2,.8,.2,1) both}
+.ev-pop{animation:evPop .8s cubic-bezier(.2,.8,.2,1) both}
+@keyframes evUp{from{opacity:0;transform:translateY(46px)}to{opacity:1;transform:none}}
+@keyframes evPop{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
+@keyframes evKB{from{transform:scale(1)}to{transform:scale(1.04)}}
+@keyframes evWipe{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+@keyframes evFade{from{opacity:0}to{opacity:1}}
+@keyframes evProg{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes evNudge{0%,100%{transform:translateX(0)}50%{transform:translateX(34px)}}
+.ev-slide{position:absolute;left:50px;top:30px;width:1215px;height:860px;border-radius:30px;overflow:hidden;box-shadow:0 24px 60px rgba(16,33,58,.35);background:#fff}
+.ev-slide i{position:absolute;inset:0;background:center/cover no-repeat;animation:evKB linear both}
+.ev-hero{background:linear-gradient(160deg,#10213a,#2b74c8)}
+.ev-hbg{position:absolute;inset:0;opacity:.9}
+.ev-hbg .art-scene{position:absolute;inset:0}
+.ev-hin{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;background:linear-gradient(180deg,rgba(16,33,58,.55),rgba(16,33,58,.2))}
+.ev-hw{font-size:190px;font-weight:900;color:#fff;letter-spacing:.06em;text-shadow:0 8px 30px rgba(0,0,0,.4);line-height:1.1}
+.ev-hs{font-size:92px;font-weight:900;color:#ffd200;letter-spacing:.14em}
+.ev-steps{position:absolute;left:1296px;top:34px;width:590px;display:flex;flex-direction:column;gap:7px}
+.ev-steps .st{display:flex;align-items:center;gap:14px;font-size:34px;font-weight:700;padding:8px 18px;border-radius:16px;color:#53657c;background:rgba(255,255,255,.6);white-space:nowrap;line-height:1.3}
+.ev-steps .st b{display:inline-flex;width:44px;height:44px;border-radius:50%;background:#c9d8e8;color:#fff;align-items:center;justify-content:center;font-size:26px;flex:none}
+.ev-steps .st.on{background:#ff7f00;color:#fff;box-shadow:0 10px 26px rgba(255,127,0,.45);font-weight:900}
+.ev-steps .st.on b{background:#fff;color:#ff7f00}
+.ev-tag{position:absolute;top:44px;padding:8px 30px;border-radius:999px;background:#10213a;color:#ffd200;font-size:42px;font-weight:900;letter-spacing:.12em}
+.ev-head{position:absolute;top:120px;width:1760px;font-size:104px;font-weight:900;line-height:1.2;color:#10213a}
+.ev-head span{background:linear-gradient(transparent 72%,#ffd200 72%);padding:0 10px}
+.ev-card{position:absolute;width:1760px;border-radius:32px;background:#fff;box-shadow:0 14px 40px rgba(16,33,58,.18);border-left:22px solid var(--cc);padding:0 50px 0 44px;display:flex;flex-direction:column;justify-content:center;gap:4px}
+.ev-card .bg{font-weight:900;line-height:1.15;color:#10213a;white-space:nowrap}
+.ev-card .lb{font-size:40px;font-weight:700;color:#2b74c8;line-height:1.3}
+.ev-arrow{position:absolute;right:50px;top:50%;margin-top:-100px;font-size:200px;line-height:200px;color:#ff7f00;animation:evNudge 1.2s ease-in-out infinite}
+.ev-ag{position:absolute;top:310px;width:1760px;display:flex;flex-wrap:wrap;gap:22px}
+.ev-chip{padding:16px 38px;border-radius:999px;background:#fff;font-size:54px;font-weight:900;box-shadow:0 10px 28px rgba(16,33,58,.16);color:#10213a}
+.ev-subhost{position:absolute;left:0;top:905px;height:175px;background:linear-gradient(180deg,#10213a,#0a1730);overflow:hidden}
+.ev-prog{position:absolute;left:0;top:0;width:100%;height:9px;background:linear-gradient(90deg,#ff7f00,#ffd200);transform-origin:0 0;animation:evProg linear both}
+.ev-cue{position:absolute;left:0;top:9px;height:166px;display:flex;justify-content:center;align-items:center;animation:evFade .4s both}
+.ev-cue .t{position:relative;white-space:nowrap;font-weight:900;letter-spacing:.02em;line-height:1.2}
+.ev-cue .dim{color:rgba(255,255,255,.34)}
+.ev-cue .hi{position:absolute;left:0;top:0;color:#fff;clip-path:inset(0 100% 0 0);animation:evWipe linear both}
 </style>
 <script src="firebase-config.js"></script>
 <div id="app" class="wrap"></div>
@@ -1386,6 +1427,50 @@ function SgFlow(){
     box.replaceChildren(h('div',{class:'sgflow-h'},'この後の場面の流れ（1周ごとにランダムに並び替え・1周 約'+Math.round(p.tot/1000)+'秒）'),
       h('div',{},p.order.map(function(x,j){return h('span',{class:'sgchip'+(j===i?' on':'')+(x.k==='P'?' pv':'')},(j+1)+'. '+SGNAMES[x.k]+'（'+Math.round(x.d/1000)+'秒）')})))}
   every(up,1000);up();return box}
+/* ---------- イベント表示（一般内覧会の案内映像） ---------- */
+var EVS=[
+ {n:'ようこそ',img:null,head:'ようこそ',ag:['私たちについて','都町とは？','デイサービスとは？','旅行に行けるカラダ','ジュニアケア','イベント','見学のお願い'],
+  cues:['ようこそ、TIDA MACHI BASE 都町 特別内覧会へ。','本日は、足をお運びいただき、ありがとうございます。','ご見学の前に、私たちの施設を、ご案内します。']},
+ {n:'私たちについて',img:'event/s02.jpg',head:'私たちについて',
+  pts:[['創業18年目','2008年10月に創業'],['職員 約260名','令和8年12月1日現在'],['20拠点','千葉県内で、介護・福祉・子育ての事業を運営']],
+  cues:['私たちは、千葉県内で、介護・福祉・子育ての事業を運営しています。','2008年10月の創業から、今年で18年目。','職員は約260名、拠点は20か所になりました。','リハビリ・デイサービス、保育園、訪問看護、カフェ・レストランまで、幅広く展開しています。','音健アワード2026 優秀賞など、受賞や掲載もいただいています。']},
+ {n:'都町とは？',img:'event/s03.jpg',head:'TIDA MACHI BASE 都町とは？',
+  pts:[['令和8年12月 NEW OPEN','千葉市中央区都町5-8-10'],['福祉のサービスがひとつに','高齢の方からお子さんまで']],
+  cues:['ここ TIDA MACHI BASE 都町は、令和8年12月にオープンしました。','高齢の方からお子さんまで、福祉のサービスが、ひとつになった施設です。','介護保険を使った日帰りリハビリ、「リハビリスタジオ てぃーだ都町」。','医療的ケアが必要な0〜18歳の方の、「てぃだまち ジュニアケア 都町教室」。','ご自宅に伺う訪問看護と、介護の相談窓口になる居宅介護支援事業所もあります。']},
+ {n:'デイサービス',img:'event/s04.jpg',head:'デイサービスってなに？',
+  pts:[['日帰り・送迎つき','介護保険が使えます'],['運動・リハビリ／お風呂','体を動かして元気に。個浴・シャワー浴でさっぱり'],['食事・活動・交流','みんなで昼食（食事代込）／カラオケ・麻雀・料理教室など']],
+  cues:['デイサービスは、介護が必要な方が利用するリハビリ施設です。','日帰りで、送迎つき。介護保険が使えます。','体を動かす運動・リハビリに、さっぱりするお風呂。','みんなで食べる昼食は、食事代込みです。','カラオケや麻雀、料理教室など、活動や交流も楽しめます。']},
+ {n:'旅行企画',img:'event/s05.jpg',head:'旅行に行けるカラダをつくる！',
+  pts:[['旅行介助士が同行','日帰りから宿泊まで。ご家族もOK（有料）'],['年2回（春と秋）','旅行企画があります'],['年間300名','法人5拠点で旅行に参加']],
+  cues:['私たちが大切にしているのは、「旅行に行けるカラダをつくる！」ことです。','専門職と最新の機器で、あなたの「やりたい」を応援します。','年2回、春と秋に旅行企画があり、法人5拠点で、年間300名が参加しています。','リョコサポが運営する資格、「旅行介助士」が同行します。','ご家族も、ご参加いただけます。（有料）']},
+ {n:'ジュニアケア',img:'event/s06.jpg',head:'てぃだまちジュニアケア',
+  pts:[['重症心身障害児デイサービス','都町教室'],['医療的ケアがあっても','安心して、その子らしく過ごせる場所']],
+  cues:['ここからは、重症心身障害児のデイサービス、','「てぃだまちジュニアケア 都町教室」のご紹介です。','医療的ケアがあっても、安心して、その子らしく過ごせる場所です。']},
+ {n:'対象・定員',img:'event/s07.jpg',head:'ジュニアケア都町教室とは？',
+  pts:[['0〜18歳','医療的ケアが必要なお子さま'],['定員 5名（1日あたり）','児童発達支援＋放課後等デイサービス'],['平日 10:00〜17:00','学校休業日 10:00〜16:00']],
+  cues:['対象は、医療的ケアが必要な、0歳から18歳のお子さまです。','児童発達支援と、放課後等デイサービスを行っています。','定員は1日5名。','開所は、平日10時から17時、学校休業日は10時から16時です。']},
+ {n:'支援内容',img:'event/s08.jpg',head:'どんな支援をするの？',
+  pts:[['運動・リハビリ','体の緊張をゆるめ、動きやすい体づくり'],['口腔ケア','食べる・飲み込む・呼吸のしやすさをサポート'],['シャワー浴','清潔を保ち、お湯の心地よさを']],
+  cues:['運動・リハビリで、体の緊張をゆるめ、動きやすい体づくりを。','口腔ケアで、食べる、飲み込む、呼吸のしやすさをサポート。','シャワー浴で、清潔を保ち、お湯の心地よさを感じていただきます。','一日は、健康確認、活動・あそび、食事・休息、シャワー浴を経て、帰宅です。']},
+ {n:'専門職チーム',img:'event/s09.jpg',head:'専門職チームで、安心・安全に',
+  pts:[['5つの専門職','児童発達支援管理責任者・OT・看護師・保育士・児童指導員'],['ご質問はお気軽に','詳しく聞きたい方は、スタッフまで']],
+  cues:['児童発達支援管理責任者、作業療法士、看護師、保育士、児童指導員。','それぞれの専門性を活かし、お子さま一人ひとりを、チームで支えます。','詳しく聞きたい方は、スタッフにご質問ください。']},
+ {n:'イベント',img:'event/s10.jpg',head:'イベントのご案内',
+  pts:[['サイコロ野菜　ポップコーン','内覧会当日のお楽しみ'],['輪投げ　介護相談コーナー','どなたでもお気軽にどうぞ']],
+  cues:['本日は、各種イベントもご用意しています。','サイコロ野菜、ポップコーン、輪投げ、そして、介護相談コーナーです。','ぜひ、お楽しみください。']},
+ {n:'見学のお願い',img:'event/s11.jpg',head:'ご見学時のお願い',
+  pts:[['① 写真撮影OK','スタッフや他の来場者の顔が映らないよう、ご配慮ください'],['② 順路に沿って','ご見学ください']],
+  cues:['ご見学の際に、2つのお願いがあります。','1つ目。写真撮影はできますが、スタッフや他の来場者の顔が映らないよう、ご配慮ください。','2つ目。順路に沿って、ご見学ください。']},
+ {n:'順路',img:'event/s12.jpg',head:'順路',arrow:1,
+  pts:[['まずは','マシンエリアへ　お進みください']],
+  cues:['それでは、順路にそって、まずは、マシンエリアへお進みください。','皆さま、どうぞ、お楽しみください。']}
+];
+EVS.forEach(function(s){s.cm=s.cues.map(function(t){return Math.max(3600,Math.round(Array.from(t).length*205+1300))});s.cm[s.cm.length-1]+=900;s.d=s.cm.reduce(function(a,b){return a+b},0)});
+var EVTOT=EVS.reduce(function(a,s){return a+s.d},0);
+function evActive(){var e=S.set.event;if(!e)return false;var n=new Date(Date.now());if(S.set.eventDate!==dk(n.getTime()))return false;var en=S.set.eventEnd;if(en&&n.getHours()*60+n.getMinutes()>=toMin(en))return false;return true}
+function evPos(){var tot=Date.now()%EVTOT,t=tot,i=0;while(i<EVS.length-1&&t>=EVS[i].d){t-=EVS[i].d;i++}
+  var s=EVS[i],c=0,u=t;while(c<s.cues.length-1&&u>=s.cm[c]){u-=s.cm[c];c++}return{si:i,ci:c,el:t,cel:u,tot:tot}}
+window.__ev={EVS:EVS,EVTOT:EVTOT,pos:evPos};
 function Signage(opt){
   var part=opt.part||'both',SW=part==='both'?3840:1920,st=stage(SW,1080,'sg'),root=st.inner,F={flash:null};
   function isAd(){return adNow(opt)}
@@ -1630,7 +1715,45 @@ function Signage(opt){
     F.tk.querySelector('.trk').style.animationDelay='-'+((Date.now()/1000)%F.tkDur).toFixed(2)+'s';
     root.classList.add('tkon');if(F.tk.parentNode!==root)root.appendChild(F.tk)}
   function clearBars(){root.classList.remove('tkon');root.classList.remove('nbon');[F.tk,F.nb].forEach(function(e){if(e&&e.parentNode)e.parentNode.removeChild(e)});F.tk=null;F.nb=null;F.tkKey='';F.nbKey=''}
-  function update(){applyGap();if(opt.force==='grid'){gridShow();return}update0();if(isAd())clearBars();else{syncTk();syncNb()}}
+  /* --- イベント表示 --- */
+  var EVC=['#ff7f00','#ffd200','#47a0fb'];
+  function evPane(side,p,G){
+    var s=EVS[p.si],el=p.el,W=3840+G,X0=side==='R'?1920+G:0,off=side==='R'?-(1920+G):0;
+    function dl(ms){return'animation-delay:'+Math.round(ms-el)+'ms;'}
+    var w=h('div',{class:'evw',style:'left:'+off+'px;width:'+W+'px'});
+    if(side==='L'){
+      if(s.img)w.append(h('div',{class:'ev-slide ev-pop',style:dl(0)},h('i',{style:'background-image:url('+s.img+');animation-duration:'+s.d+'ms;'+dl(0)})));
+      else w.append(h('div',{class:'ev-slide ev-hero ev-pop',style:dl(0)},h('div',{class:'ev-hbg',html:ART.scene()}),h('div',{class:'ev-hin'},h('div',{html:ART.logo(150)}),h('div',{class:'ev-hw'},'ようこそ'),h('div',{class:'ev-hs'},'特別内覧会'))));
+      w.append(h('div',{class:'ev-steps'},EVS.map(function(x,i){return h('div',{class:'st'+(i===p.si?' on':'')},h('b',{},String(i+1)),x.n)})))}
+    else{
+      w.append(h('div',{class:'ev-tag ev-up',style:'left:'+(X0+80)+'px;'+dl(150)},pad(p.si+1)+' / '+pad(EVS.length)));
+      w.append(h('div',{class:'ev-head ev-up',style:'left:'+(X0+80)+'px;'+dl(300)},h('span',{},s.head)));
+      if(s.ag)w.append(h('div',{class:'ev-ag',style:'left:'+(X0+80)+'px'},s.ag.map(function(a,i){return h('span',{class:'ev-chip ev-up',style:dl(700+i*160)},a)})));
+      if(s.pts){var n=s.pts.length,ch=Math.min(n===1?380:n===2?290:210,Math.floor((590-(n-1)*24)/n)),fs=ch>=300?132:ch>=240?112:ch>=190?88:ch>=160?78:68;
+        s.pts.forEach(function(q,i){
+          w.append(h('div',{class:'ev-card ev-up',style:'left:'+(X0+80)+'px;top:'+(290+i*(ch+24))+'px;height:'+ch+'px;--cc:'+EVC[i%3]+';'+dl(800+i*450)},
+            h('div',{class:'bg',style:'font-size:'+fs+'px'},q[0]),h('div',{class:'lb'},q[1]),s.arrow?h('div',{class:'ev-arrow'},'➡'):null))})}}
+    var host=h('div',{class:'ev-subhost',style:'width:'+W+'px'},h('div',{class:'ev-prog',style:'animation-duration:'+EVTOT+'ms;animation-delay:-'+Math.round(p.tot)+'ms'}));
+    w.append(host);
+    return h('div',{class:'sg-pane evp'},w)}
+  function evCue(host,p,G){
+    var s=EVS[p.si],t=s.cues[p.ci],W=3840+G,len=Array.from(t).length,fs=Math.max(54,Math.min(80,Math.floor(3300/len))),cm=s.cm[p.ci],wd=Math.round(Math.min(cm*.62,len*150));
+    var old=host.querySelector('.ev-cue');if(old)old.remove();
+    host.append(h('div',{class:'ev-cue',style:'width:'+W+'px;animation-delay:-'+Math.round(p.cel)+'ms'},
+      h('div',{class:'t',style:'font-size:'+fs+'px'},h('span',{class:'dim'},t),h('span',{class:'hi',style:'animation-duration:'+wd+'ms;animation-delay:'+(250-Math.round(p.cel))+'ms'},t))))}
+  function evShow(){
+    F.evOn=true;F.pmOn=false;F.shown=null;F.key=null;F.tbKey=null;F.sk=null;
+    if(!F.evPre){F.evPre=1;EVS.forEach(function(s){if(s.img){var im=new Image();im.src=s.img}})}
+    var G=gapPx(),p=evPos(),k=p.si+':'+G+':'+part;
+    if(F.evKey!==k){F.evKey=k;F.evCue=-1;var kids=[];
+      if(part!=='b')kids.push(evPane('L',p,G));if(part!=='a')kids.push(evPane('R',p,G));
+      if(opt.bezel&&part==='both')kids.push(h('div',{class:'sg-bezel'}));
+      root.replaceChildren.apply(root,kids)}
+    if(F.evCue!==p.ci){F.evCue=p.ci;Array.prototype.forEach.call(root.querySelectorAll('.ev-subhost'),function(e){evCue(e,p,G)})}}
+  function update(){applyGap();if(opt.force==='grid'){gridShow();return}
+    if(opt.force==='ev'||evActive()){clearBars();evShow();return}
+    if(F.evOn){F.evOn=false;F.evKey=null;F.key=null;F.shown=null;F.tbKey=null;F.sk=null;F.pmOn=false}
+    update0();if(isAd())clearBars();else{syncTk();syncNb()}}
   function update0(){
     var now=new Date(Date.now()),today=dk(now.getTime()),vis=todayVisitors(),cs=curScene(),kids=[],key=cs.cyc+':'+cs.s.k+(cs.fl?'f':'')+':'+cs.idx+(cs.nk?':'+cs.nk:'');
     if(cs.s.k==='P'){pmShow(cs,key);return}
@@ -1668,8 +1791,8 @@ function Signage(opt){
   sub('data',update);sub('wx',update);
   sub('reg',function(p){var u=getUser(p.u),a=getAct(p.a);F.flash={u:p.u,until:Date.now()+7000,text:'✓ '+u.name+' 様　'+a.name+'　'+p.n+'回目'};update()});
   var lastSec=0,lastKey='';
-  function tick(){var n=Date.now(),sec=Math.floor(n/1000),k='';try{var c=curScene();k=c.cyc+':'+c.s.k+':'+c.idx+(c.nk||'')+(c.fl?'f':'')}catch(e){}
-    if(sec!==lastSec||k!==lastKey){lastSec=sec;lastKey=k;update()}}
+  function tick(){var n=Date.now(),sec=Math.floor(n/1000),k='',ev=opt.force==='ev'||evActive();try{var c=curScene();k=c.cyc+':'+c.s.k+':'+c.idx+(c.nk||'')+(c.fl?'f':'')}catch(e){}
+    if(ev||sec!==lastSec||k!==lastKey){lastSec=sec;lastKey=k;update()}}
   everyGrid(tick,250);update();return st.outer}
 
 /* ---------- 利用者確認タブレット ---------- */
@@ -1901,12 +2024,21 @@ function Staff(){
         h('div',{class:'tbgrid'},L.map(function(x){return h('button',{class:'tbth'+(to[x.id]?' off':''),title:x.n,onclick:function(){if(to[x.id])delete to[x.id];else to[x.id]=true;commit()}},h('i',{style:'background-image:url('+x.img+')'}),h('span',{},x.n),h('em',{},to[x.id]?'非表示':'表示'))})))});
     var nm=S.set.nameMode||'auto',modes=[['auto','自動（時間帯で切り替え）'],['names','常に利用者名あり'],['ad','常に広告のみ']];
     var tf=h('input',{type:'time',value:S.set.nameFrom||'08:30'}),tt=h('input',{type:'time',value:S.set.nameTo||'17:30'});
+    var evOn=evActive(),ee=h('input',{type:'time',value:S.set.eventEnd||'',onchange:function(e){S.set.eventEnd=e.target.value||'';commit()}});
+    var evBox=[h('h3',{},'イベント表示（内覧会・来場者向けの案内映像）'),
+      h('p',{class:'note'},'ONにすると、サイネージの2面が、案内映像（スライド＋流れる字幕・約'+Math.round(EVTOT/60000)+'分のくり返し）に切り替わります。通常の活動状況の表示は止まり、「通常表示」を押すとすぐに元へ戻ります。ONにした日の終わりに、自動で通常表示へ戻ります（戻し忘れ防止）。'),
+      h('div',{class:'row'},h('button',{class:'btn small'+(evOn?'':' pri'),onclick:function(){S.set.event=false;commit()}},'通常表示'),
+        h('button',{class:'btn small'+(evOn?' pri':''),onclick:function(){S.set.event=true;S.set.eventDate=dk(Date.now());commit()}},'イベント表示（内覧会）'),
+        h('span',{class:'note'},evOn?'いまは「イベント表示」中です':'いまは「通常表示」です')),
+      h('div',{class:'row'},h('b',{},'自動で通常に戻す時刻'),ee,h('span',{class:'note'},'空欄なら、その日の終わりまで（例：16:00）')),
+      h('div',{class:'row'},h('a',{class:'btn small',href:'#event',target:'_blank'},'案内映像の見本を見る')),
+      h('hr',{style:'border:0;border-top:1px solid var(--line);width:100%'})];
     var nameBox=[h('h3',{},'利用者名を出す時間帯'),
       h('p',{class:'note'},'時間帯の外では、利用者名を出さず、2面全体の「テロップ」「紹介動画」「リョコリハ紹介」だけを繰り返し流します（営業時間外は広告看板として使います）。実機のサイネージ（#signage-a／#signage-b）に働きます。この画面の見本表示は、「常に広告のみ」を選んだときだけ広告になります。'),
       h('div',{class:'row'},modes.map(function(o){return h('button',{class:'btn small'+(nm===o[0]?' pri':''),onclick:function(){S.set.nameMode=o[0];commit()}},o[1])})),
       h('div',{class:'row'},h('b',{},'利用者名を出す時間'),tf,'〜',tt,h('button',{class:'btn pri small',onclick:function(){S.set.nameFrom=tf.value||'08:30';S.set.nameTo=tt.value||'17:30';commit()}},'保存')),
       h('hr',{style:'border:0;border-top:1px solid var(--line);width:100%'})];
-    return nameBox.concat([h('p',{class:'note'},'サイネージに流す場面を、ここで選べます。活動状況・プチ情報・全体の画面は、いつも表示します。選んだ内容は、サイネージと確認タブレットに、すぐ反映されます。'),
+    return evBox.concat(nameBox).concat([h('p',{class:'note'},'サイネージに流す場面を、ここで選べます。活動状況・プチ情報・全体の画面は、いつも表示します。選んだ内容は、サイネージと確認タブレットに、すぐ反映されます。'),
       h('div',{style:'display:flex;flex-direction:column;gap:8px'},rows),h('h3',{},'旅の名所（イラストで紹介します）'),
       h('p',{class:'note'},'日本三大祭り・日本三大夜景・日本三景・世界遺産・千葉県の観光地・世界の名所から、毎回ちがう名所が選ばれます。見せたくない名所は、タッチして「非表示」にします。'),cats])}
   var trMsg='';
@@ -2143,7 +2275,8 @@ function render(){
   if(r==='reader'){kids.push(Reader())}
   else if(r==='live'){kids.push(LiveReader())}
   else if(r==='check'){var c=Check();kids.push(c,fsBtn(c),h('p',{class:'note'},'読取装置の画面で「確認用」の装置をタップすると、ここに表示されます（同じブラウザの別タブでも連動します）。'))}
-  else if(r.indexOf('signage')===0){var m=/^signage-([ab])(-n|-ad|-grid)?$/.exec(r),sg=Signage(m?{part:m[1],real:true,force:m[2]==='-n'?'names':m[2]==='-ad'?'ad':m[2]==='-grid'?'grid':null}:{part:'both',bezel:true});
+  else if(r==='event'){var sge=Signage({part:'both',bezel:true,force:'ev'});kids.push(sge,fsBtn(sge),h('p',{class:'note'},'一般内覧会の案内映像の見本です（2面を並べて表示）。実機では、左のモニターで #signage-a、右のモニターで #signage-b を開いたまま、設定の「イベント表示」をONにすると、この映像に切り替わります。確認だけしたいときは #signage-a-ev ／ #signage-b-ev も使えます。'))}
+  else if(r.indexOf('signage')===0){var m=/^signage-([ab])(-n|-ad|-grid|-ev)?$/.exec(r),sg=Signage(m?{part:m[1],real:true,force:m[2]==='-n'?'names':m[2]==='-ad'?'ad':m[2]==='-grid'?'grid':m[2]==='-ev'?'ev':null}:{part:'both',bezel:true});
     if(m){document.body.classList.add('kiosk');kids=[h('div',{class:'kiosk-wrap'},sg)]}else kids.push(sg,fsBtn(sg),h('p',{class:'note'},'実機では、左のモニターで #signage-a、右のモニターで #signage-b を開きます（ここでは2面を並べて表示し、中央の黒い線がモニターの枠です）。'));}
   else if(r==='staff'){kids.push(Staff())}
   else if(r==='loc'){kids.push(Loc())}
@@ -2196,7 +2329,7 @@ function simSetMin(m){simStart();CLK.set(simSod()+m*60000);if(CLK.st.paused)CLK.
 var clkEl=null,clkOpen=false;
 function clkTick(){
   if(!clkEl)return;var d=new Date(Date.now()),on=CLK.st.on,hh=pad(d.getHours())+':'+pad(d.getMinutes());
-  var sg=/^#signage-[ab](-n|-ad)?$/.test(location.hash);clkEl.style.display=sg?'none':'';
+  var sg=/^#signage-[ab](-n|-ad|-grid|-ev)?$/.test(location.hash);clkEl.style.display=sg?'none':'';
   clkEl.querySelector('.dtc-pill b').textContent=hh+':'+pad(d.getSeconds());
   clkEl.querySelector('.dtc-pill i').textContent=on?(CLK.st.paused?'疑似（停止中）':'疑似 ×'+CLK.st.sp):'実際の時刻';
   clkEl.classList.toggle('on',on);
@@ -2232,7 +2365,7 @@ render();clkBuild();
 <script>
 /* 活動ボード バージョン表示と自動更新（サイネージ用） */
 (function(){
-var VERSION="0.4.0";
+var VERSION="0.5.0";
 var el=document.getElementById('ab-ver');if(el)el.textContent='v'+VERSION;
 window.AB_VERSION=VERSION;
 })();
