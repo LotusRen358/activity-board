@@ -1494,7 +1494,7 @@ var EVS=[
  {cues:['創業18年目。約260名の仲間と、|介護・福祉・子育てを支えています。'],
   L:function(c){var o=[c.bg('linear-gradient(120deg,#d9eefb,#fff3df)'),c.tx(90,50,1740,'私たちについて',104,'#10213a',100,'',1),
       c.cd(90,230,1740,200,'創業18年目','2008年10月に創業',EVC[0],300),c.cd(90,455,1740,200,'職員 約260名','令和8年12月1日現在',EVC[1],700),c.cd(90,680,1740,200,'20拠点','千葉県内で、介護・福祉・子育ての事業',EVC[2],1100)];return o},
-  R:function(c){return[c.bg('linear-gradient(120deg,#fff3df,#d9eefb)'),c.ph('event/a_meal.jpg',60,60,1800,820,300,null,'','')]}},
+  R:function(c){return[c.bg('linear-gradient(120deg,#fff3df,#d9eefb)'),c.ph('event/area.jpg',60,60,1800,820,300,'リハビリスタジオ てぃーだ都町','','')]}},
  {cues:['高齢の方からお子さままで。|福祉のサービスが、ひとつになりました。'],
   L:function(c){var T=[['デイサービス','日帰りリハビリ','#2b9fd0'],['ジュニアケア','医療的ケアが必要なお子さま','#f06a6a'],['訪問看護','ご自宅に看護師が伺います','#2bb39a'],['介護の相談窓口','居宅介護支援事業所','#ff9a2e']],o=[c.bg('#eaf5fc')];
     T.forEach(function(t,i){o.push(c.bx(40+(i%2)*930,50+Math.floor(i/2)*470,890,440,'ev-svc','background:'+t[2]+';',[c.t(t[0],'sv1'),c.t(t[1],'sv3')],200+i*300))});return o},
@@ -1525,12 +1525,18 @@ var EVS=[
     c.bx(980,190,880,690,'ev-ask','',[c.im2('event/n_route.png'),c.t('順路に沿って','ak1'),c.t('ご見学ください','ak2')],700)]},
   R:function(c){return[c.bg('linear-gradient(135deg,#ff7f00,#ffb21a)'),c.ph('event/area.jpg',60,40,1800,520,200,null,'',''),c.tx(100,585,1720,'まずは、皆さまの後方のエリアから',104,'#fff',700,'text-shadow:0 6px 24px rgba(120,50,0,.35)'),c.tx(100,712,1720,'お楽しみください',150,'#10213a',1100)]}}
 ];
-EVS.forEach(function(s){s.cm=s.cues.map(function(t){return Math.max(2600,Math.round(Array.from(t.replace('|','')).length*150+900))});s.cm[s.cm.length-1]+=500;s.d=s.cm.reduce(function(a,b){return a+b},0)});
-var EVTOT=EVS.reduce(function(a,s){return a+s.d},0);
+var EVDUR={d:{}},EVTOT=0;
+function evVK(){try{var vs=(window.speechSynthesis&&speechSynthesis.getVoices()||[]).filter(function(v){return/^ja/i.test(v.lang)}),pf=['Nanami','Google 日本語','Haruka','Ayumi','Sayaka','Kyoko','O-Ren'],i,k,v=null;for(i=0;i<pf.length&&!v;i++)for(k=0;k<vs.length;k++)if(vs[k].name.indexOf(pf[i])>=0){v=vs[k];break}v=v||vs[0];return v?v.name.replace(/[^A-Za-z0-9]/g,'')||'x':''}catch(e){return''}}
+function evCalc(){var vk=evVK(),dv=EVDUR.d||{};
+  EVS.forEach(function(s,si){s.cm=s.cues.map(function(t,ci){var key=(si+1)+'-'+(ci+1),m=(dv.mp3||{})[key]||(vk&&(dv[vk]||{})[key]),len=Array.from(t.replace('|','')).length;
+      return m?Math.max(2400,Math.round(m*1.08+900)):Math.max(3000,Math.round(len*170+1000))});
+    s.cm[s.cm.length-1]+=500;s.d=s.cm.reduce(function(a,b){return a+b},0)});
+  EVTOT=EVS.reduce(function(a,s){return a+s.d},0)}
+evCalc();
 function evActive(){var e=S.set.event;if(!e)return false;var n=new Date(Date.now());if(S.set.eventDate!==dk(n.getTime()))return false;var en=S.set.eventEnd;if(en&&n.getHours()*60+n.getMinutes()>=toMin(en))return false;return true}
 function evPos(){var tot=Date.now()%EVTOT,t=tot,i=0;while(i<EVS.length-1&&t>=EVS[i].d){t-=EVS[i].d;i++}
   var s=EVS[i],c=0,u=t;while(c<s.cues.length-1&&u>=s.cm[c]){u-=s.cm[c];c++}return{si:i,ci:c,el:t,cel:u,tot:tot}}
-window.__ev={EVS:EVS,EVTOT:EVTOT,pos:evPos};
+window.__ev={EVS:EVS,get EVTOT(){return EVTOT},pos:evPos,calc:evCalc,DUR:EVDUR};
 function Signage(opt){
   var part=opt.part||'both',SW=part==='both'?3840:1920,st=stage(SW,1080,'sg'),root=st.inner,F={flash:null};
   function isAd(){return adNow(opt)}
@@ -1807,21 +1813,31 @@ function Signage(opt){
   var EVV={};
   function evSay(t){return t.replace('|','').replace(/TIDA MACHI BASE/g,'ティーダ マチ ベース').replace(/都町/g,'みやこちょう').replace(/0歳から18歳/g,'ゼロさいから、じゅうはっさい').replace(/、/g,'、 ')}
   function evVoice(){var vs=(window.speechSynthesis&&speechSynthesis.getVoices()||[]).filter(function(v){return/^ja/i.test(v.lang)}),pf=['Nanami','Google 日本語','Haruka','Ayumi','Sayaka','Kyoko','O-Ren'],i,k;for(i=0;i<pf.length;i++)for(k=0;k<vs.length;k++)if(vs[k].name.indexOf(pf[i])>=0)return vs[k];return vs[0]||null}
-  function evSpeak(p){
+  function evRec(vk,key,ms){if(!vk||!(ms>300))return;var cur=(EVDUR.d[vk]||{})[key];if(cur&&Math.abs(cur-ms)<350)return;
+    (EVDUR.d[vk]=EVDUR.d[vk]||{})[key]=ms;evCalc();
+    if(!sy.fs||!sy.u)return;var o={},m={};o[key]=ms;m[vk]=o;try{sy.fs.collection('board').doc('evdur').set({d:m},{merge:true}).catch(function(){})}catch(e){}}
+  function evDurWatch(){if(EVDUR.w||!sy.fs||!sy.u)return;EVDUR.w=1;
+    try{sy.fs.collection('board').doc('evdur').onSnapshot(function(sn){var x=sn.exists?sn.data():null;EVDUR.d=(x&&x.d)||{};evCalc()},function(){EVDUR.w=0})}catch(e){EVDUR.w=0}
+    try{speechSynthesis.addEventListener('voiceschanged',evCalc)}catch(e){}}
+  function evSpeak(p,rec){
     if(S.set.eventVoice===false||!window.speechSynthesis)return;
-    var s=EVS[p.si],t=s.cues[p.ci],vol=S.set.eventVol==null?1:S.set.eventVol,len=Array.from(t.replace('|','')).length,rate=Math.max(.85,Math.min(1.15,(len/7)/Math.max(1,(s.cm[p.ci]-900)/1000)));
-    function tts(){try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(evSay(t));u.lang='ja-JP';var v=evVoice();if(v)u.voice=v;u.pitch=1.18;u.rate=rate;u.volume=vol;speechSynthesis.speak(u)}catch(e){}}
-    try{if(EVV.a){EVV.a.pause();EVV.a=null}var a=new Audio('event/voice/'+(p.si+1)+'-'+(p.ci+1)+'.mp3');a.volume=vol;a.onerror=tts;EVV.a=a;var pr=a.play();if(pr&&pr.catch)pr.catch(function(){if(EVV.a===a)tts()})}catch(e){tts()}}
+    var s=EVS[p.si],t=s.cues[p.ci],key=(p.si+1)+'-'+(p.ci+1),vol=S.set.eventVol==null?1:S.set.eventVol;
+    if(p.si===0&&p.ci===0){try{speechSynthesis.cancel()}catch(e){}}
+    function tts(){try{var u=new SpeechSynthesisUtterance(evSay(t));u.lang='ja-JP';var v=evVoice();if(v)u.voice=v;u.pitch=1.15;u.rate=.95;u.volume=vol;var t0=0;
+      u.onstart=function(){t0=Date.now()};u.onend=function(){if(t0&&rec)evRec(evVK(),key,Date.now()-t0)};speechSynthesis.speak(u)}catch(e){}}
+    try{if(EVV.a){EVV.a.pause();EVV.a=null}var a=new Audio('event/voice/'+key+'.mp3');a.volume=vol;a.onerror=tts;EVV.a=a;
+      a.onloadedmetadata=function(){if(rec&&isFinite(a.duration))evRec('mp3',key,Math.round(a.duration*1000))};
+      var pr=a.play();if(pr&&pr.catch)pr.catch(function(){if(EVV.a===a)tts()})}catch(e){tts()}}
   window.__evSpeak=evSpeak;
   function evShow(){
     F.evOn=true;F.pmOn=false;F.shown=null;F.key=null;F.tbKey=null;F.sk=null;
     if(!F.evPre){F.evPre=1;EVS.forEach(function(s){if(s.img){var im=new Image();im.src=s.img}})}
-    var G=gapPx(),p=evPos(),k=p.si+':'+G+':'+part;
+    evDurWatch();var G=gapPx(),p=evPos(),k=p.si+':'+G+':'+part+':'+EVTOT;
     if(F.evKey!==k){F.evKey=k;F.evCue=-1;var kids=[];
       if(part!=='b')kids.push(evPane('L',p,G));if(part!=='a')kids.push(evPane('R',p,G));
       if(opt.bezel&&part==='both')kids.push(h('div',{class:'sg-bezel'}));
       root.replaceChildren.apply(root,kids)}
-    if(F.evCue!==p.ci){F.evCue=p.ci;if(part!=='b'&&p.cel<1200)evSpeak(p);Array.prototype.forEach.call(root.querySelectorAll('.ev-subhost'),function(e){evCue(e,p,G)})}}
+    if(F.evCue!==p.ci){F.evCue=p.ci;if(part!=='b'&&p.cel<1200)evSpeak(p,part==='a'&&opt.real);Array.prototype.forEach.call(root.querySelectorAll('.ev-subhost'),function(e){evCue(e,p,G)})}}
   function update(){applyGap();if(opt.force==='grid'){gridShow();return}
     if(opt.force==='ev'||evActive()){clearBars();evShow();return}
     if(F.evOn){F.evOn=false;F.evKey=null;F.key=null;F.shown=null;F.tbKey=null;F.sk=null;F.pmOn=false}
@@ -2105,8 +2121,8 @@ function Staff(){
       h('div',{class:'row'},h('b',{},'自動で通常に戻す時刻'),ee,h('span',{class:'note'},'空欄なら、その日の終わりまで（例：16:00）')),
       h('div',{class:'row'},h('b',{},'ナレーション音声'),h('button',{class:'btn small'+(S.set.eventVoice===false?'':' pri'),onclick:function(){S.set.eventVoice=true;commit()}},'あり'),h('button',{class:'btn small'+(S.set.eventVoice===false?' pri':''),onclick:function(){S.set.eventVoice=false;commit()}},'なし'),
         h('span',{class:'note'},'音量'),[['小',.4],['中',.7],['大',1]].map(function(o){var cur=(S.set.eventVol==null?1:S.set.eventVol)===o[1];return h('button',{class:'btn small'+(cur?' pri':''),onclick:function(){S.set.eventVol=o[1];commit()}},o[0])}),
-        h('button',{class:'btn small',onclick:function(){try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance('ようこそ、ティーダ マチ ベース みやこちょう 特別内覧会へ。');u.lang='ja-JP';var vs=speechSynthesis.getVoices().filter(function(x){return/^ja/i.test(x.lang)}),pf=['Nanami','Google 日本語','Haruka','Ayumi'],vv=null;pf.forEach(function(n){if(!vv)vs.forEach(function(x){if(!vv&&x.name.indexOf(n)>=0)vv=x})});if(vv||vs[0])u.voice=vv||vs[0];u.pitch=1.18;u.volume=S.set.eventVol==null?1:S.set.eventVol;speechSynthesis.speak(u)}catch(e){}}},'声を試す')),
-      h('p',{class:'note'},'声は、サイネージのパソコンに入っている日本語の音声で読み上げます（左のモニター側だけが鳴らします）。Windowsの「Microsoft Edge」の女性の声（Nanami）が入っていると、いちばん自然です。録音した音声ファイルを使う場合は、event/voice/ に 1-1.mp3, 2-1.mp3 … の名前（場面番号-字幕番号）で置くと、そちらを優先します。'),
+        h('button',{class:'btn small',onclick:function(){try{if(sy.fs)sy.fs.collection('board').doc('evdur').set({d:{}});EVDUR.d={};evCalc();emit('data')}catch(e){}}},'音声の長さを測りなおす'),h('button',{class:'btn small',onclick:function(){try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance('ようこそ、ティーダ マチ ベース みやこちょう 特別内覧会へ。');u.lang='ja-JP';var vs=speechSynthesis.getVoices().filter(function(x){return/^ja/i.test(x.lang)}),pf=['Nanami','Google 日本語','Haruka','Ayumi'],vv=null;pf.forEach(function(n){if(!vv)vs.forEach(function(x){if(!vv&&x.name.indexOf(n)>=0)vv=x})});if(vv||vs[0])u.voice=vv||vs[0];u.pitch=1.18;u.volume=S.set.eventVol==null?1:S.set.eventVol;speechSynthesis.speak(u)}catch(e){}}},'声を試す')),
+      h('p',{class:'note'},'声は、サイネージのパソコンに入っている日本語の音声で読み上げます（左のモニター側だけが鳴らします）。Windowsの「Microsoft Edge」の女性の声（Nanami）が入っていると、いちばん自然です。読み上げの長さは、サイネージが最初の1周で自動で測り、2周目からは、読み上げが終わってから次の場面に切り替わります（声や音声ファイルを変えたときは、「音声の長さを測りなおす」を押してください）。録音した音声ファイルを使う場合は、event/voice/ に 1-1.mp3, 2-1.mp3 … の名前（場面番号-字幕番号）で置くと、そちらを優先します。'),
       h('div',{class:'row'},h('a',{class:'btn small',href:'#event',target:'_blank'},'案内映像の見本を見る')),
       h('hr',{style:'border:0;border-top:1px solid var(--line);width:100%'})];
     var nameBox=[h('h3',{},'利用者名を出す時間帯'),
@@ -2441,7 +2457,7 @@ render();clkBuild();
 <script>
 /* 活動ボード バージョン表示と自動更新（サイネージ用） */
 (function(){
-var VERSION="0.5.3";
+var VERSION="0.7.0";
 var el=document.getElementById('ab-ver');if(el)el.textContent='v'+VERSION;
 window.AB_VERSION=VERSION;
 })();
