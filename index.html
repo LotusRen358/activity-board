@@ -756,6 +756,8 @@ table.tbl{border-collapse:collapse;font-size:14px;min-width:100%}
 .ev-bg .b3{width:300px;height:300px;right:140px;bottom:200px;opacity:.5}
 .ev-t{border:12px solid #fff;border-radius:44px;box-shadow:0 26px 60px rgba(16,33,58,.28)}
 .ev-t.c{border-width:0}
+.ev-bg.o::before{display:none}
+.ev-t.f{border:0;border-radius:0;box-shadow:none}
 .ev-t.c .cap{background:linear-gradient(90deg,#10213a,#2b4a7a);letter-spacing:.04em}
 .ev-t .cap{letter-spacing:.04em}
 .ev-card{border-left:none;border-radius:40px;background:linear-gradient(100deg,#fff 70%,rgba(255,255,255,.85));box-shadow:0 16px 44px rgba(16,33,58,.16);overflow:hidden}
@@ -1487,8 +1489,11 @@ function SgFlow(){
 var EVC=['#ff7f00','#ffd200','#47a0fb'];
 var EVS=[
  {cues:["ようこそ、|TIDA MACHI BASE 都町 特別内覧会へ。"],
-  L:function(c){return[c.im('event/k/1L.jpg',0,0,1920,1080,0),c.sh('linear-gradient(90deg,rgba(10,23,48,.62),rgba(10,23,48,.05))'),c.tx(80,380,1700,'ようこそ',250,'#fff',300,'text-shadow:0 8px 40px rgba(0,0,0,.5)'),c.tx(80,660,1700,'特別内覧会へ',120,'#ffd200',700,'text-shadow:0 6px 30px rgba(0,0,0,.5)')]},
-  R:function(c){return[c.bg('linear-gradient(160deg,#10213a,#2b74c8)'),c.lg(110,110,190,200),c.tx(110,360,1700,'TIDA MACHI BASE',128,'#fff',500),c.tx(110,500,1700,'都町',250,'#ffd200',800),c.bx(110,780,800,104,'ev-pill','background:#ff7f00;',c.t('令和8年12月 NEW OPEN'),1200),c.tx(960,805,900,'千葉市中央区都町5-8-10',48,'rgba(255,255,255,.85)',1400)]}},
+  L:function(c){return[c.ph('event/k/ext_a.jpg',0,0,1920,1080,0,null,'f',''),c.sh('linear-gradient(180deg,rgba(10,23,48,.55),rgba(10,23,48,0) 45%)'),
+    c.tx(90,70,1740,'ようこそ',270,'#fff',300,'text-shadow:0 8px 40px rgba(0,0,0,.6)')]},
+  R:function(c){return[c.ph('event/k/ext_b.jpg',0,0,1920,1080,0,null,'f',''),c.sh('linear-gradient(180deg,rgba(10,23,48,.5),rgba(10,23,48,0) 45%)'),
+    c.tx(90,110,1740,'特別内覧会へ',200,'#ffd200',700,'text-shadow:0 8px 40px rgba(0,0,0,.65)'),
+    c.bx(90,690,800,104,'ev-pill','background:#ff7f00;',c.t('令和8年12月 NEW OPEN'),1200)]}},
  {cues:["私たちは、千葉県内で、|介護・福祉・子育ての事業を運営しています。","創業18年目、職員は約260名。|20の拠点で、地域を支えています。"],
   L:function(c){return[c.im('event/k/2L.jpg',0,0,1920,1080,0)]},R:function(c){return[c.im('event/k/2R.jpg',0,0,1920,1080,0)]}},
  {cues:["高齢の方からお子さままで。|福祉のサービスが、ひとつになった施設です。","デイサービス、ジュニアケア、|訪問看護、そして介護の相談窓口です。"],
@@ -1770,7 +1775,7 @@ function Signage(opt){
     function dl(ms){return'animation-delay:'+Math.round((ms||0)-el)+'ms;'}
     var c={
       bg:function(b){return h('div',{class:'ev-bg',style:'left:'+X0+'px;background:'+b},h('i',{class:'bl b1'}),h('i',{class:'bl b2'}),h('i',{class:'bl b3'}))},
-      sh:function(b){return h('div',{class:'ev-bg',style:'left:'+X0+'px;background:'+b})},
+      sh:function(b){return h('div',{class:'ev-bg o',style:'left:'+X0+'px;background:'+b})},
       bx:function(x,y,w,hh,cls,st,kids,d){return h('div',{class:cls+' ev-up',style:'left:'+(X0+x)+'px;top:'+y+'px;width:'+w+'px;height:'+hh+'px;'+(st||'')+dl(d)},kids)},
       t:function(txt,cls){return h('div',{class:cls||''},txt)},
       tx:function(x,y,w,txt,fs,col,d,st,tp){return h('div',{class:'ev-x ev-up',style:'left:'+(X0+x)+'px;top:'+y+'px;width:'+w+'px;font-size:'+fs+'px;color:'+col+';'+(st||'')+dl(d)},tp?h('span',{class:'mk'},txt):txt)},
@@ -1780,7 +1785,7 @@ function Signage(opt){
       cd:function(x,y,w,hh,a,b,col,d,fs){return h('div',{class:'ev-card ev-up',style:'left:'+(X0+x)+'px;top:'+y+'px;width:'+w+'px;height:'+hh+'px;--cc:'+col+';'+dl(d)},h('div',{class:'bg',style:'font-size:'+Math.round(hh*(fs?.46:.46))+'px'},a),h('div',{class:'lb',style:'font-size:'+Math.max(44,Math.round(hh*.22))+'px'},b))},
       ph:function(src,x,y,w,hh,d,cap,mode,bgc){
         var inner=src?h('i',{style:'background-image:url('+src+');'+(mode==='c'?'background-size:contain;':'')+(mode==='c'?'':'animation-duration:'+s.d+'ms;'+dl(0))}):null;
-        return h('div',{class:'ev-t'+(mode==='c'?' c':'')+' ev-up',style:'left:'+(X0+x)+'px;top:'+y+'px;width:'+w+'px;height:'+hh+'px;'+(bgc?'background:'+bgc+';':'')+dl(d)},inner,cap?h('div',{class:'cap'},cap):null)}};
+        return h('div',{class:'ev-t'+(mode==='c'?' c':mode==='f'?' f':'')+' ev-up',style:'left:'+(X0+x)+'px;top:'+y+'px;width:'+w+'px;height:'+hh+'px;'+(bgc?'background:'+bgc+';':'')+dl(d)},inner,cap?h('div',{class:'cap'},cap):null)}};
     var w=h('div',{class:'evw',style:'left:'+off+'px;width:'+W+'px'});
     (side==='L'?s.L(c):s.R(c)).forEach(function(e){if(e)w.append(e)});
     var sbh=h('div',{class:'ev-subhost',style:'width:'+W+'px'},h('div',{class:'ev-prog',style:'animation-duration:'+EVTOT+'ms;animation-delay:-'+Math.round(p.tot)+'ms'}));sbh.dataset.side=side;w.append(sbh);
@@ -2441,7 +2446,7 @@ render();clkBuild();
 <script>
 /* 活動ボード バージョン表示と自動更新（サイネージ用） */
 (function(){
-var VERSION="0.9.1";
+var VERSION="0.9.2";
 var el=document.getElementById('ab-ver');if(el)el.textContent='v'+VERSION;
 window.AB_VERSION=VERSION;
 })();
