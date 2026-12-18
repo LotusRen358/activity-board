@@ -1486,44 +1486,27 @@ function SgFlow(){
 /* ---------- イベント表示（一般内覧会の案内映像・約1分） ---------- */
 var EVC=['#ff7f00','#ffd200','#47a0fb'];
 var EVS=[
- {cues:['ようこそ、|TIDA MACHI BASE 都町 特別内覧会へ。'],
-  L:function(c){return[c.ph('event/ext.jpg',0,0,1920,1080,0,null,'',''),c.sh('linear-gradient(90deg,rgba(10,23,48,.7),rgba(10,23,48,.1))'),
-    c.tx(80,420,1700,'ようこそ',250,'#fff',300,'text-shadow:0 8px 40px rgba(0,0,0,.5)'),c.tx(80,700,1700,'特別内覧会へ',120,'#ffd200',700,'text-shadow:0 6px 30px rgba(0,0,0,.5)')]},
-  R:function(c){return[c.bg('linear-gradient(160deg,#10213a,#2b74c8)'),c.lg(110,110,190,200),c.tx(110,360,1700,'TIDA MACHI BASE',128,'#fff',500),c.tx(110,500,1700,'都町',250,'#ffd200',800),
-    c.bx(110,780,800,104,'ev-pill','background:#ff7f00;',c.t('令和8年12月 NEW OPEN'),1200),c.tx(960,805,900,'千葉市中央区都町5-8-10',48,'rgba(255,255,255,.85)',1400)]}},
- {cues:['創業18年目。約260名の仲間と、|介護・福祉・子育てを支えています。'],
-  L:function(c){var o=[c.bg('linear-gradient(120deg,#d9eefb,#fff3df)'),c.tx(90,50,1740,'私たちについて',104,'#10213a',100,'',1),
-      c.cd(90,230,1740,200,'創業18年目','2008年10月に創業',EVC[0],300),c.cd(90,455,1740,200,'職員 約260名','令和8年12月1日現在',EVC[1],700),c.cd(90,680,1740,200,'20拠点','千葉県内で、介護・福祉・子育ての事業',EVC[2],1100)];return o},
-  R:function(c){return[c.bg('linear-gradient(120deg,#fff3df,#d9eefb)'),c.ph('event/area.jpg',60,60,1800,820,300,'リハビリスタジオ てぃーだ都町','','')]}},
- {cues:['高齢の方からお子さままで。|福祉のサービスが、ひとつになりました。'],
-  L:function(c){var T=[['デイサービス','日帰りリハビリ','#2b9fd0'],['ジュニアケア','医療的ケアが必要なお子さま','#f06a6a'],['訪問看護','ご自宅に看護師が伺います','#2bb39a'],['介護の相談窓口','居宅介護支援事業所','#ff9a2e']],o=[c.bg('#eaf5fc')];
-    T.forEach(function(t,i){o.push(c.bx(40+(i%2)*930,50+Math.floor(i/2)*470,890,440,'ev-svc','background:'+t[2]+';',[c.t(t[0],'sv1'),c.t(t[1],'sv3')],200+i*300))});return o},
-  R:function(c){return[c.bg('linear-gradient(160deg,#10213a,#2b74c8)'),c.im('event/logo_w.png',110,70,520,182,100),c.tx(110,300,1700,'福祉のサービスが',150,'#fff',500),c.tx(110,470,1700,'ひとつに！',200,'#ffd200',800),
-    c.bx(110,740,1000,130,'ev-pill','background:#ff7f00;font-size:80px;',c.t('令和8年12月 NEW OPEN'),1200)]}},
- {cues:['デイサービスとは、|日帰りで通う、リハビリの施設です。','送迎つきで、|介護保険が使えます。'],
-  L:function(c){var o=[c.bg('linear-gradient(120deg,#d9eefb,#eaf8f3)'),c.tx(80,50,1760,'デイサービスとは？',110,'#10213a',100,'',1)];
-    [['日帰り','ご自宅から通って、その日のうちに帰れます','#2b9fd0'],['送迎つき','ご自宅まで、送り迎えをします','#f06a6a'],['介護保険','介護保険が使えます','#2bb39a']].forEach(function(q,i){o.push(c.cd(80,240+i*215,1720,190,q[0],q[1],q[2],400+i*450))});return o},
-  R:function(c){return[c.bg('linear-gradient(120deg,#eaf8f3,#fff3df)'),c.ph('event/ext.jpg',70,60,1780,640,300,'リハビリスタジオ てぃーだ都町','',''),c.tx(70,730,1780,'介護が必要な方が利用する',74,'#10213a',900),c.tx(70,815,1780,'リハビリ施設です',74,'#ff7f00',1300)]}},
- {cues:['運動、お風呂、昼食、交流。|毎日を、元気に過ごします。'],
-  L:function(c){return[c.bg('linear-gradient(120deg,#d9eefb,#eaf8f3)'),c.tx(80,40,1760,'こんなことをして過ごします',92,'#10213a',100,'',1),
-    c.ph('event/a_run.png',60,180,860,690,500,'運動・リハビリ','c','#fff'),c.ph('event/a_bath.png',1000,180,860,690,800,'お風呂（個浴・シャワー浴）','c','#fff')]},
-  R:function(c){return[c.bg('linear-gradient(120deg,#eaf8f3,#fff3df)'),c.ph('event/a_meal.jpg',60,180,860,690,500,'みんなで昼食（食事代込）','',''),c.ph('event/a_talk.png',1000,180,860,690,800,'活動・交流（カラオケ・麻雀・料理教室）','c','#fff')]}},
- {cues:['旅行に行けるカラダをつくる。|それが、私たちの願いです。','旅行介助士が同行し、|年間300名が旅に出ています。'],
-  L:function(c){return[c.bg('linear-gradient(120deg,#d9eefb,#fff3df)'),c.ph('event/area.jpg',60,60,1800,820,300,'カラダをつくる、マシンエリア','','')]},
-  R:function(c){var o=[c.bg('linear-gradient(160deg,#10213a,#2b74c8)'),c.tx(100,70,1720,'旅行に行ける',140,'#fff',200),c.tx(100,230,1720,'カラダをつくる！',140,'#ffd200',500)];
-    [['旅行介助士が同行','日帰りから宿泊まで・ご家族もOK（有料）'],['年2回（春と秋）','旅行企画があります'],['年間300名','法人5拠点で旅行に参加']].forEach(function(q,i){o.push(c.cd(100,400+i*165,1720,150,q[0],q[1],EVC[i],900+i*400,1))});return o}},
- {cues:['次に、|ジュニアケアのご紹介です。','医療的ケアが必要な、|0歳から18歳のお子さまの教室です。'],
-  L:function(c){return[c.bg('#cfe6f7'),c.ph('event/s06.jpg',0,0,1920,1080,0,null,'c','#cfe6f7')]},
-  R:function(c){var o=[c.bg('linear-gradient(160deg,#fff3df,#ffe1e1)'),c.tx(100,60,1720,'てぃだまち',100,'#f06a6a',100,'',1),c.tx(100,180,1720,'ジュニアケア都町教室',100,'#10213a',250,'',1)];
-    [['0〜18歳','医療的ケアが必要なお子さま'],['定員 5名','児童発達支援＋放課後等デイサービス'],['平日 10:00〜17:00','学校休業日 10:00〜16:00']].forEach(function(q,i){o.push(c.cd(100,370+i*170,1720,160,q[0],q[1],EVC[i],700+i*400,1))});return o}},
- {cues:['サイコロ野菜、ポップコーン、|輪投げ、介護相談コーナーも。'],
-  L:function(c){return[c.bg('linear-gradient(120deg,#fff3df,#ffe9b8)'),c.tx(90,40,1740,'本日のイベント',104,'#10213a',100,'',1),c.ph('event/e_veg.png',60,200,880,680,300,'サイコロ野菜','c','#fff'),c.ph('event/e_pop.png',980,200,880,680,600,'ポップコーン','c','#fff')]},
-  R:function(c){return[c.bg('linear-gradient(120deg,#ffe9b8,#d9eefb)'),c.ph('event/e_ring.png',60,200,880,680,900,'輪投げ','c','#fff'),c.ph('event/e_talk.png',980,200,880,680,1200,'介護相談コーナー','c','#fff')]}},
- {cues:['写真撮影は、顔が映らないよう|ご配慮ください。','まずは、皆さまの後方の|エリアからお楽しみください。'],
-  L:function(c){return[c.bg('#eaf5fc'),c.tx(90,40,1740,'ご見学のお願い',100,'#10213a',100,'',1),
-    c.bx(60,190,880,690,'ev-ask','',[c.im2('event/n_cam.png'),c.t('写真撮影OK','ak1'),c.t('スタッフや他の来場者の顔が映らないようご配慮ください','ak2')],300),
-    c.bx(980,190,880,690,'ev-ask','',[c.im2('event/n_route.png'),c.t('順路に沿って','ak1'),c.t('ご見学ください','ak2')],700)]},
-  R:function(c){return[c.bg('linear-gradient(135deg,#ff7f00,#ffb21a)'),c.ph('event/area.jpg',60,40,1800,520,200,null,'',''),c.tx(100,585,1720,'まずは、皆さまの後方のエリアから',104,'#fff',700,'text-shadow:0 6px 24px rgba(120,50,0,.35)'),c.tx(100,712,1720,'お楽しみください',150,'#10213a',1100)]}}
+ {cues:["ようこそ、|TIDA MACHI BASE 都町 特別内覧会へ。"],
+  L:function(c){return[c.im('event/k/1L.jpg',0,0,1920,1080,0),c.sh('linear-gradient(90deg,rgba(10,23,48,.62),rgba(10,23,48,.05))'),c.tx(80,380,1700,'ようこそ',250,'#fff',300,'text-shadow:0 8px 40px rgba(0,0,0,.5)'),c.tx(80,660,1700,'特別内覧会へ',120,'#ffd200',700,'text-shadow:0 6px 30px rgba(0,0,0,.5)')]},
+  R:function(c){return[c.bg('linear-gradient(160deg,#10213a,#2b74c8)'),c.lg(110,110,190,200),c.tx(110,360,1700,'TIDA MACHI BASE',128,'#fff',500),c.tx(110,500,1700,'都町',250,'#ffd200',800),c.bx(110,780,800,104,'ev-pill','background:#ff7f00;',c.t('令和8年12月 NEW OPEN'),1200),c.tx(960,805,900,'千葉市中央区都町5-8-10',48,'rgba(255,255,255,.85)',1400)]}},
+ {cues:["私たちは、千葉県内で、|介護・福祉・子育ての事業を運営しています。","創業18年目、職員は約260名。|20の拠点で、地域を支えています。"],
+  L:function(c){return[c.im('event/k/2L.jpg',0,0,1920,1080,0)]},R:function(c){return[c.im('event/k/2R.jpg',0,0,1920,1080,0)]}},
+ {cues:["高齢の方からお子さままで。|福祉のサービスが、ひとつになった施設です。","デイサービス、ジュニアケア、|訪問看護、そして介護の相談窓口です。"],
+  L:function(c){return[c.im('event/k/3L.jpg',0,0,1920,1080,0)]},R:function(c){return[c.im('event/k/3R.jpg',0,0,1920,1080,0)]}},
+ {cues:["デイサービスとは、介護が必要な方が|日帰りで通う、リハビリの施設です。","運動、お風呂、食事、交流。|送迎つきで、介護保険が使えます。"],
+  L:function(c){return[c.im('event/k/4L.jpg',0,0,1920,1080,0)]},R:function(c){return[c.im('event/k/4R.jpg',0,0,1920,1080,0)]}},
+ {cues:["私たちは、旅行に行けるカラダをつくります。|専門職と最新の機器で、「やりたい」を応援します。","旅行介助士が同行し、日帰りから宿泊まで。|年間300名が、旅行に参加しています。"],
+  L:function(c){return[c.im('event/k/5L.jpg',0,0,1920,1080,0)]},R:function(c){return[c.im('event/k/5R.jpg',0,0,1920,1080,0)]}},
+ {cues:["次に、|ジュニアケアのご紹介です。","医療的ケアがあっても安心して、|その子らしく過ごせる場所です。","対象は、0歳から18歳。定員は5名で、|平日10時から17時まで開いています。"],
+  L:function(c){return[c.im('event/k/6L.jpg',0,0,1920,1080,0)]},R:function(c){return[c.im('event/k/6R.jpg',0,0,1920,1080,0)]}},
+ {cues:["運動・リハビリ、口腔ケア、シャワー浴。|健康、あそび、生活の力を支えます。","専門職のチームが、|お子さま一人ひとりを支えます。"],
+  L:function(c){return[c.im('event/k/7L.jpg',0,0,1920,1080,0)]},R:function(c){return[c.im('event/k/7R.jpg',0,0,1920,1080,0)]}},
+ {cues:["イベントのご案内です。|内覧会当日の、お楽しみをご紹介します。","サイコロ野菜、ポップコーン、|輪投げ、介護相談コーナーもあります。"],
+  L:function(c){return[c.im('event/k/8L.jpg',0,0,1920,1080,0)]},R:function(c){return[c.im('event/k/8R.jpg',0,0,1920,1080,0)]}},
+ {cues:["写真撮影は可能です。スタッフや他の来場者の|顔が映らないよう、ご配慮ください。","また、順路に沿って、|ご見学ください。"],
+  L:function(c){return[c.im('event/k/9L.jpg',0,0,1920,1080,0)]},R:function(c){return[c.im('event/k/9R.jpg',0,0,1920,1080,0)]}},
+ {cues:["順路のご案内です。|まずは、マシンエリアへお進みください。","それでは、皆さま、|どうぞお楽しみください。"],
+  L:function(c){return[c.im('event/k/10L.jpg',0,0,1920,1080,0)]},R:function(c){return[c.im('event/k/10R.jpg',0,0,1920,1080,0)]}},
 ];
 var EVDUR={d:{}},EVTOT=0;
 function evVK(){try{var vs=(window.speechSynthesis&&speechSynthesis.getVoices()||[]).filter(function(v){return/^ja/i.test(v.lang)}),pf=['Nanami','Google 日本語','Haruka','Ayumi','Sayaka','Kyoko','O-Ren'],i,k,v=null;for(i=0;i<pf.length&&!v;i++)for(k=0;k<vs.length;k++)if(vs[k].name.indexOf(pf[i])>=0){v=vs[k];break}v=v||vs[0];return v?v.name.replace(/[^A-Za-z0-9]/g,'')||'x':''}catch(e){return''}}
@@ -2458,7 +2441,7 @@ render();clkBuild();
 <script>
 /* 活動ボード バージョン表示と自動更新（サイネージ用） */
 (function(){
-var VERSION="0.8.0";
+var VERSION="0.9.0";
 var el=document.getElementById('ab-ver');if(el)el.textContent='v'+VERSION;
 window.AB_VERSION=VERSION;
 })();
