@@ -1505,7 +1505,7 @@ var EVS=[
   L:function(c){return[c.im('event/k/3L.jpg',0,0,1920,1080,0)]},R:function(c){return[c.im('event/k/3R.jpg',0,0,1920,1080,0)]}},
  {cues:["デイサービスとは、介護が必要な方が|日帰りで通う、リハビリの施設です。","運動、お風呂、食事、交流。|送迎つきで、介護保険が使えます。"],
   L:function(c){return[c.im('event/k/4L.jpg',0,0,1920,1080,0)]},R:function(c){return[c.im('event/k/4R.jpg',0,0,1920,1080,0)]}},
- {cues:["私たちは、「旅行に行けるカラダをつくる」をコンセプトに、|最新の機器と専門職で、みなさまの「やりたい」を応援します。","旅行介助士が同行し、日帰りから宿泊まで。|年間300名が、旅行に参加しています。"],
+ {cues:["私たちは、「旅行に行けるカラダをつくる」を|コンセプトに、最新の機器と専門職で、","みなさまの「やりたい」を|応援します。","旅行介助士が同行し、日帰りから宿泊まで。|年間300名が、旅行に参加しています。"],
   L:function(c){return[c.im('event/k/5L.jpg',0,0,1920,1080,0)]},R:function(c){return[c.im('event/k/5R.jpg',0,0,1920,1080,0)]}},
  {cues:["次に、|ジュニアケアのご紹介です。","医療的ケアがあっても安心して、|その子らしく過ごせる場所です。","対象は、0歳から18歳。定員は5名で、|平日10時から17時まで開いています。"],
   L:function(c){return[c.im('event/k/6L.jpg',0,0,1920,1080,0)]},R:function(c){return[c.im('event/k/6R.jpg',0,0,1920,1080,0)]}},
@@ -1513,7 +1513,7 @@ var EVS=[
   L:function(c){return[c.im('event/k/7L.jpg',0,0,1920,1080,0)]},R:function(c){return[c.im('event/k/7R.jpg',0,0,1920,1080,0)]}},
  {cues:["イベントのご案内です。|各種イベントも、お楽しみください。","サイコロ野菜、ポップコーン、|輪投げ、介護相談コーナーもあります。"],
   L:function(c){return[c.im('event/k/8L.jpg',0,0,1920,1080,0)]},R:function(c){return[c.im('event/k/8R.jpg',0,0,1920,1080,0)]}},
- {cues:["写真撮影は可能です。SNS等に投稿の際は、|他の来場者の方のお顔が映り込まないよう、ご注意ください。","また、順路に沿って、|ご見学ください。"],
+ {cues:["写真撮影は可能です。|SNS等に投稿の際は、","他の来場者の方の|お顔が映り込まないよう、ご注意ください。","また、順路に沿って、|ご見学ください。"],
   L:function(c){return[c.im('event/k/9L.jpg',0,0,1920,1080,0)]},R:function(c){return[c.im('event/k/9R.jpg',0,0,1920,1080,0)]}},
  {cues:["順路のご案内です。|まずは、マシンエリアへお進みください。","それでは、皆さま、|どうぞお楽しみください。"],
   L:function(c){return[c.im('event/k/10L.jpg',0,0,1920,1080,0)]},R:function(c){return[c.im('event/k/10R.jpg',0,0,1920,1080,0)]}},
@@ -1797,9 +1797,10 @@ function Signage(opt){
     var sbh=h('div',{class:'ev-subhost',style:'width:'+W+'px'},h('div',{class:'ev-prog',style:'animation-duration:'+EVTOT+'ms;animation-delay:-'+Math.round(p.tot)+'ms'}));sbh.dataset.side=side;w.append(sbh);
     return h('div',{class:'sg-pane evp'},w)}
   function evSplit(t){if(t.indexOf('|')>=0)return t.split('|');var a=Array.from(t),n=a.length,mid=n/2,best=-1,bd=99,i,d;for(i=1;i<n;i++){if('、。・'.indexOf(a[i-1])>=0){d=Math.abs(i-mid);if(d<bd){bd=d;best=i}}}if(best<0||bd>n*.3)best=Math.round(mid);return[a.slice(0,best).join(''),a.slice(best).join('')]}
+  function evU(t){var u=0;Array.from(t).forEach(function(ch){u+=/[A-Za-z0-9]/.test(ch)?.62:ch===' '?.3:1});return u}
   function evCue(host,p,G){
     var s=EVS[p.si],t=s.cues[p.ci],sp=evSplit(t),side=host.dataset.side,X0=side==='R'?1920+G:0,part_=side==='R'?1:0,txt=sp[part_],l1=Array.from(sp[0]).length,l2=Array.from(sp[1]).length,
-      fs=Math.max(56,Math.min(104,Math.floor(1760/Math.max(l1,l2)))),cm=s.cm[p.ci],wd=Math.round(Math.min(cm*.62,(l1+l2)*150)),w1=Math.round(wd*l1/(l1+l2)),
+      fs=Math.min(72,Math.floor(1760/Math.max(evU(sp[0]),evU(sp[1])))),cm=s.cm[p.ci],wd=Math.round(Math.min(cm*.62,(l1+l2)*150)),w1=Math.round(wd*l1/(l1+l2)),
       dur=part_?wd-w1:w1,dly=250+(part_?w1:0)-Math.round(p.cel);
     var old=host.querySelector('.ev-cue');if(old)old.remove();
     host.append(h('div',{class:'ev-cue',style:'left:'+X0+'px;width:1920px;animation-delay:-'+Math.round(p.cel)+'ms'},
@@ -2452,7 +2453,7 @@ render();clkBuild();
 <script>
 /* 活動ボード バージョン表示と自動更新（サイネージ用） */
 (function(){
-var VERSION="0.9.9";
+var VERSION="0.10.0";
 var el=document.getElementById('ab-ver');if(el)el.textContent='v'+VERSION;
 window.AB_VERSION=VERSION;
 })();
