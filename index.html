@@ -1528,8 +1528,8 @@ var EVS=[
 var EVDUR={d:{}},EVTOT=0;
 function evVK(){try{var vs=(window.speechSynthesis&&speechSynthesis.getVoices()||[]).filter(function(v){return/^ja/i.test(v.lang)}),pf=['Nanami','Google 日本語','Haruka','Ayumi','Sayaka','Kyoko','O-Ren'],i,k,v=null;for(i=0;i<pf.length&&!v;i++)for(k=0;k<vs.length;k++)if(vs[k].name.indexOf(pf[i])>=0){v=vs[k];break}v=v||vs[0];return v?v.name.replace(/[^A-Za-z0-9]/g,'')||'x':''}catch(e){return''}}
 function evCalc(){var vk=evVK(),dv=EVDUR.d||{};
-  EVS.forEach(function(s,si){s.cm=s.cues.map(function(t,ci){var key=(si+1)+'-'+(ci+1),m=(dv.mp3||{})[key]||(vk&&(dv[vk]||{})[key]),len=Array.from(t.replace('|','')).length;
-      return m?Math.max(2400,Math.round(m*1.08+900)):Math.max(3000,Math.round(len*170+1000))});
+  EVS.forEach(function(s,si){s.cm=s.cues.map(function(t,ci){var key=(si+1)+'-'+(ci+1),mp=(dv.mp3||{})[key],m=mp||(vk&&(dv[vk]||{})[key]),len=Array.from(t.replace('|','')).length;
+      return mp?Math.max(2400,Math.round(mp+900)):m?Math.max(2400,Math.round(m*1.08+900)):Math.max(3000,Math.round(len*170+1000))});
     s.cm[s.cm.length-1]+=500;s.d=s.cm.reduce(function(a,b){return a+b},0)});
   EVTOT=EVS.reduce(function(a,s){return a+s.d},0)}
 evCalc();
@@ -1814,11 +1814,12 @@ function Signage(opt){
   function evSay(t){return t.replace('|','').replace(/TIDA MACHI BASE/g,'ティーダ マチ ベース').replace(/都町/g,'みやこちょう').replace(/0歳から18歳/g,'ゼロさいから、じゅうはっさい').replace(/、/g,'、 ')}
   function evVoice(){var vs=(window.speechSynthesis&&speechSynthesis.getVoices()||[]).filter(function(v){return/^ja/i.test(v.lang)}),pf=['Nanami','Google 日本語','Haruka','Ayumi','Sayaka','Kyoko','O-Ren'],i,k;for(i=0;i<pf.length;i++)for(k=0;k<vs.length;k++)if(vs[k].name.indexOf(pf[i])>=0)return vs[k];return vs[0]||null}
   function evRec(vk,key,ms){if(!vk||!(ms>300))return;var cur=(EVDUR.d[vk]||{})[key];if(cur&&Math.abs(cur-ms)<350)return;
-    (EVDUR.d[vk]=EVDUR.d[vk]||{})[key]=ms;evCalc();
+    
     if(!sy.fs||!sy.u)return;var o={},m={};o[key]=ms;m[vk]=o;try{sy.fs.collection('board').doc('evdur').set({d:m},{merge:true}).catch(function(){})}catch(e){}}
-  function evDurWatch(){if(EVDUR.w||!sy.fs||!sy.u)return;EVDUR.w=1;
-    try{sy.fs.collection('board').doc('evdur').onSnapshot(function(sn){var x=sn.exists?sn.data():null;EVDUR.d=(x&&x.d)||{};evCalc()},function(){EVDUR.w=0})}catch(e){EVDUR.w=0}
+  function evDurWatch(){if(!EVDUR.w){EVDUR.w=1;
+    try{fetch('event/voice/durations.json?v='+VERSION).then(function(r){return r.ok?r.json():null}).then(function(j){if(j&&typeof j==='object'){EVDUR.d=EVDUR.d||{};EVDUR.d.mp3=j;EVDUR.st=1;evCalc()}}).catch(function(){})}catch(e){}
     try{speechSynthesis.addEventListener('voiceschanged',evCalc)}catch(e){}}
+    if(sy.fs&&sy.u&&!EVDUR.fr){EVDUR.fr=1;try{sy.fs.collection('board').doc('evdur').get().then(function(sn){var x=sn.exists?sn.data():null,m=EVDUR.d&&EVDUR.d.mp3;EVDUR.d=(x&&x.d)||{};if(m)EVDUR.d.mp3=m;evCalc()}).catch(function(){})}catch(e){}}}
   function evSpeak(p,rec){
     if(S.set.eventVoice===false||!window.speechSynthesis)return;
     var s=EVS[p.si],t=s.cues[p.ci],key=(p.si+1)+'-'+(p.ci+1),vol=S.set.eventVol==null?1:S.set.eventVol;
@@ -2457,7 +2458,7 @@ render();clkBuild();
 <script>
 /* 活動ボード バージョン表示と自動更新（サイネージ用） */
 (function(){
-var VERSION="0.7.0";
+var VERSION="0.8.0";
 var el=document.getElementById('ab-ver');if(el)el.textContent='v'+VERSION;
 window.AB_VERSION=VERSION;
 })();
